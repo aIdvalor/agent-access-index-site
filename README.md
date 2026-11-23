@@ -1,8 +1,8 @@
 # Agent Access Index
 
-A category-level index of how retail and commerce sites treat AI agents. Logged-out weekly check of public policy files, n=83 sites from the NRF Top 100 Retailers 2026, checked 4 dates, Oct 31 to Nov 16, 2026.
+A category-level index of how retail and commerce sites treat AI agents. Logged-out weekly check of public policy files, n=83 sites from the NRF Top 100 Retailers 2026, checked 5 dates, Oct 31 to Nov 23, 2026.
 
-**Finding:** 83% of top US retailers (69 of 83) publish no AI-agent rules. 35% (29 of 83) refused our labeled agent.
+**Finding:** 88% of top US retailers (73 of 83) publish no AI-agent rules. 29% (24 of 83) refused our labeled agent.
 
 Dashboard: https://aidvalor.github.io/agent-access-index-site/
 
