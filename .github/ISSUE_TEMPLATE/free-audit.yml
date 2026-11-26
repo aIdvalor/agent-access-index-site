@@ -1,5 +1,5 @@
 name: Request a free manual agent audit
-description: Free for the first 5 sites. A human checks your live site by hand and replies here.
+description: Free for the first 3 sites. A human checks your live site by hand and replies here.
 title: "[audit] "
 labels: ["audit-request"]
 body:
@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         **How this works, honestly:**
-        - Free for the first 5 sites. After that, requests stay open until there's capacity; you'll be told before anything costs money.
+        - Free for the first 3 sites. After that, requests stay open until there's capacity; you'll be told before anything costs money.
         - A human (Vlad) does the audit by hand. There's no automated system behind this form.
         - The check uses the same labeled bot as the Index: public pages only, robots.txt respected, no logins, no bypassing blocks.
         - **This issue is public.** The reply is posted here, on the issue. Nothing is emailed or sent automatically.

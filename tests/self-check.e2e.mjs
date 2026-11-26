@@ -31,6 +31,7 @@ for (const [name, opts] of [["desktop", { viewport: { width: 1280, height: 900 }
   p.on("console", m => { if (/Content Security Policy|Refused to/i.test(m.text())) csp.push(`${name}: ${m.text()}`); });
   await p.goto(url + "test.html", { waitUntil: "networkidle" });
   ok((await p.locator("h1").count()) === 1, "one h1");
+  ok(/Free for the first 3 sites\./.test(await p.textContent("#h-fb + section")), "audit copy says first 3 sites");
   await axe(p, `${name} empty`);
   await p.screenshot({ path: `${OUT}/self-check-${name}-empty.png`, fullPage: name === "desktop" });
 
