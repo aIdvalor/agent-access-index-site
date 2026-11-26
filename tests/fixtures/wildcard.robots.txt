@@ -1,0 +1,8 @@
+# Synthetic fixture: wildcard patterns, comments and CRLF-free edge cases
+User-agent: OAI-SearchBot # inline comment
+Disallow: /*?
+Disallow: /*.json$
+Allow: /
+
+User-agent: *
+Disallow: /*

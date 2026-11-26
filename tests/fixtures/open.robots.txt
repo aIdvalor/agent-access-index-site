@@ -1,0 +1,15 @@
+# Synthetic fixture: open site with explicit AI groups and Content-Signal
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /cart
+
+User-agent: GPTBot
+User-agent: CCBot
+Disallow: /
+
+User-agent: ChatGPT-User
+User-agent: OAI-SearchBot
+Allow: /
+
+Sitemap: https://example.test/sitemap.xml

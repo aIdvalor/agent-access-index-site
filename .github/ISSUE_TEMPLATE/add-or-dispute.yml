@@ -1,0 +1,48 @@
+name: Add my site / dispute a score
+description: Ask for your site to be checked, or tell us a self-check score or Index rule looks wrong.
+title: "[site] "
+labels: ["site-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Anyone can read it. Don't paste anything private.
+        A human (Vlad) reads each request. Nothing is sent or changed automatically.
+        The Index reports sites by category only; individual sites are not named on the dashboard.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is this about?
+      options:
+        - Add my site to a future check
+        - A self-check score looks wrong
+        - An Index result or method looks wrong
+    validations:
+      required: true
+  - type: input
+    id: site
+    attributes:
+      label: Site
+      description: Public domain only, e.g. example.com. Only sites you run or represent.
+      placeholder: example.com
+    validations:
+      required: true
+  - type: input
+    id: result
+    attributes:
+      label: Self-check result link (optional)
+      description: The "Copy result link" URL. It holds scores only, not your files.
+  - type: textarea
+    id: details
+    attributes:
+      label: What looks wrong, and what did you expect?
+      description: Which finding (e.g. A1, C3) and why. Public files such as robots.txt are fine to quote.
+    validations:
+      required: true
+  - type: checkboxes
+    id: ack
+    attributes:
+      label: Confirm
+      options:
+        - label: I run or represent this site, and I understand this issue is public.
+          required: true

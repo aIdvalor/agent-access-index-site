@@ -1,0 +1,6 @@
+# Example Store
+> Synthetic fixture.
+## Docs
+- [Shipping](https://example.test/shipping)
+- [MCP server](https://example.test/.well-known/mcp)
+- UCP profile: https://example.test/.well-known/ucp

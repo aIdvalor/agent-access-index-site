@@ -1,0 +1,63 @@
+{
+  "rubric": "agent-access-self-check",
+  "version": "0.1",
+  "date": "2026-11-26",
+  "deterministic": true,
+  "notes": "Same inputs always give the same scores. Pasted content is self-reported: it is not fetched or verified. Unknown findings score 0 and are listed as unchecked points.",
+  "labels": {
+    "Observed": "Read directly from what you pasted and evaluated by the rules below.",
+    "Declared": "A statement your files make (a preference or a protocol endpoint). Recorded, not verified.",
+    "Unknown": "Not checked: the input was not provided or could not be parsed."
+  },
+  "scores": {
+    "policy_access": { "label": "Policy Access", "categories": ["access", "usage"], "max": 55, "scale": 100 },
+    "agent_readiness": { "label": "Agent Readiness", "categories": ["commerce", "docs", "bonus"], "max": 35, "scale": 100, "cap": 100 }
+  },
+  "categories": {
+    "access": { "label": "Access (robots.txt)", "max": 40 },
+    "commerce": { "label": "Commerce / structured data", "max": 25 },
+    "usage": { "label": "Usage signals", "max": 15 },
+    "docs": { "label": "Docs", "max": 10 },
+    "bonus": { "label": "Declared agent protocols (bonus)", "max": 10 }
+  },
+  "agents": {
+    "shopping": ["ChatGPT-User", "OAI-SearchBot", "Claude-User", "Claude-SearchBot", "PerplexityBot", "Perplexity-User", "Meta-ExternalFetcher"],
+    "training": ["GPTBot", "ClaudeBot", "anthropic-ai", "Google-Extended", "Applebot-Extended", "Amazonbot", "Meta-ExternalAgent", "FacebookBot", "CCBot", "Bytespider", "cohere-ai"],
+    "training_note": "Training-crawler rules are reported but never scored: allowing or blocking training is the site's choice."
+  },
+  "robots": {
+    "standard": "RFC 9309",
+    "match": "Case-insensitive exact product token; groups with the same token are merged; otherwise the * group applies; no group means allowed.",
+    "path_rule": "Longest matching pattern wins; Allow wins ties; * and $ supported; empty Disallow allows all.",
+    "probe_path": "/"
+  },
+  "checks": [
+    { "id": "A1", "cat": "access", "max": 24, "label": "AI shopping and search agents can reach your homepage", "method": "Share of the 7 shopping/search agents whose effective robots.txt rules allow /, times 24, rounded.", "fix": "Allow / for user-triggered and AI-search agents (for example ChatGPT-User, OAI-SearchBot, Claude-User, PerplexityBot), or remove the Disallow that catches them." },
+    { "id": "A2", "cat": "access", "max": 8, "label": "robots.txt names AI agents explicitly", "method": "8 if any user-agent line names a listed AI agent.", "fix": "Add a group for the AI agents you allow or block, so your intent is explicit rather than inherited from *." },
+    { "id": "A3", "cat": "access", "max": 8, "label": "No blanket Disallow: / for every bot", "method": "8 unless the * group disallows /.", "fix": "Replace a blanket User-agent: * / Disallow: / with targeted rules." },
+    { "id": "U1", "cat": "usage", "max": 10, "label": "Content-Signal preferences declared", "method": "10 if robots.txt has a parseable Content-Signal line (search, ai-input, ai-train).", "fix": "Add a Content-Signal line, for example: Content-Signal: search=yes, ai-input=yes, ai-train=no" },
+    { "id": "U2", "cat": "usage", "max": 5, "label": "Machine-readable usage terms (ai.txt-type)", "method": "5 if any input references ai.txt, a TDM reservation (tdm-reservation / tdm-policy) or a noai robots meta. Unknown if no page HTML was pasted and robots.txt has none.", "fix": "Publish usage terms machines can read, for example a tdm-reservation meta tag or a linked ai.txt." },
+    { "id": "C1", "cat": "commerce", "max": 5, "label": "Product page has JSON-LD that parses", "method": "5 if at least one JSON-LD block parses.", "fix": "Add a <script type=\"application/ld+json\"> block with Schema.org data." },
+    { "id": "C2", "cat": "commerce", "max": 6, "label": "Schema.org Product found", "method": "6 if a Product or ProductGroup node exists (including inside @graph).", "fix": "Describe the item as a Schema.org Product." },
+    { "id": "C3", "cat": "commerce", "max": 6, "label": "Offer has price and currency", "method": "6 if an offer has price (or lowPrice) and priceCurrency; 3 if only one.", "fix": "Add offers with price and priceCurrency." },
+    { "id": "C4", "cat": "commerce", "max": 4, "label": "Offer has availability", "method": "4 if an offer has availability.", "fix": "Add offers.availability, for example https://schema.org/InStock." },
+    { "id": "C5", "cat": "commerce", "max": 2, "label": "Product identifier (GTIN, SKU or MPN)", "method": "2 if any gtin, gtin8/12/13/14, sku or mpn.", "fix": "Add a gtin or sku so agents can match the exact item." },
+    { "id": "C6", "cat": "commerce", "max": 2, "label": "Name, image and brand", "method": "2 if all three; 1 if one or two.", "fix": "Add name, image and brand to the Product." },
+    { "id": "D1", "cat": "docs", "max": 4, "label": "Sitemap declared in robots.txt", "method": "4 if robots.txt has a Sitemap line.", "fix": "Add Sitemap: https://your-site/sitemap.xml to robots.txt." },
+    { "id": "D2", "cat": "docs", "max": 2, "label": "llms.txt has a title", "method": "2 if llms.txt starts with a # H1 line. Low weight: llms.txt is an early proposal.", "fix": "Start llms.txt with # Your site name." },
+    { "id": "D3", "cat": "docs", "max": 2, "label": "llms.txt lists links", "method": "2 if llms.txt has at least one markdown link.", "fix": "List key pages as - [Title](https://...) links." },
+    { "id": "D4", "cat": "docs", "max": 2, "label": "Product page has a canonical URL", "method": "2 if the HTML has <link rel=\"canonical\"> or the Product has a url.", "fix": "Add <link rel=\"canonical\" href=\"...\">." },
+    { "id": "B1", "cat": "bonus", "max": 2, "label": "MCP endpoint declared", "pattern": "\\.well-known/mcp|mcp\\.json|rel=[\"']?mcp\\b|\\bmcp server\\b", "fix": "Optional: if you run an MCP server, link it from llms.txt." },
+    { "id": "B2", "cat": "bonus", "max": 2, "label": "ACP declared", "pattern": "acp\\.json|agentic commerce protocol", "fix": "Optional: reference your ACP integration if you have one." },
+    { "id": "B3", "cat": "bonus", "max": 2, "label": "UCP profile declared", "pattern": "\\.well-known/ucp\\b|universal commerce protocol", "fix": "Optional: publish /.well-known/ucp and reference it." },
+    { "id": "B4", "cat": "bonus", "max": 2, "label": "A2A agent card declared", "pattern": "agent-card\\.json|\\.well-known/agent\\.json", "fix": "Optional: publish /.well-known/agent-card.json." },
+    { "id": "B5", "cat": "bonus", "max": 2, "label": "NLWeb endpoint declared", "pattern": "\\bnlweb\\b", "fix": "Optional: reference your NLWeb /ask endpoint." }
+  ],
+  "headline_rules": [
+    "blocked: under half of shopping agents reach / -> 'Most AI shopping agents are turned away at your robots.txt'",
+    "mixed: some blocked -> 'N of 7 AI shopping agents are turned away at your robots.txt'",
+    "open + commerce unknown -> 'AI shopping agents can get in. Paste a product page to see what they can read'",
+    "open + readiness >= 60 -> 'AI shopping agents can get in, and your product data is ready for them'",
+    "open + readiness < 60 -> 'AI shopping agents can get in, but your product data tells them little'"
+  ]
+}

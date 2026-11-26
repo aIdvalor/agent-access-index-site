@@ -2,6 +2,13 @@
   "name": "agent-access-index-site-tests",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node no-network.test.mjs" },
-  "devDependencies": { "playwright-core": "1.56.1" }
+  "scripts": {
+    "test": "node no-network.test.mjs",
+    "unit": "node --test scorer.test.mjs",
+    "e2e:self-check": "node self-check.e2e.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright-core": "1.56.1"
+  }
 }

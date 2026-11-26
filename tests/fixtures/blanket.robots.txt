@@ -1,0 +1,6 @@
+# Synthetic fixture: blanket block, one agent allowed back in
+User-agent: *
+Disallow: /
+
+User-agent: PerplexityBot
+Allow: /

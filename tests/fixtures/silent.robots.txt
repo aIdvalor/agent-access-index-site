@@ -1,0 +1,4 @@
+# Synthetic fixture: no AI rules at all
+User-agent: *
+Disallow: /checkout
+Disallow:

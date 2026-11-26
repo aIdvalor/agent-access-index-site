@@ -1,0 +1,11 @@
+# Synthetic fixture: blocks user-triggered agents, longest-match override for Claude-User
+User-agent: ChatGPT-User
+User-agent: Claude-User
+user-agent: perplexity-user
+Disallow: /
+
+User-agent: Claude-User
+Allow: /$
+
+User-agent: *
+Allow: /
