@@ -6,7 +6,7 @@ A category-level index of how retail and commerce sites treat AI agents. Logged-
 
 ![88% of top US retailers publish no AI-agent rules 73 of 83 sites in the NRF Top 100 Retailers 2026 had no published AI-agent rules as of the latest check on Nov 23, 2026. 10 had some published rule (6 named agents allowed, 2 disallow training crawlers only, 2 disallow agents or *). 29% refused a labeled agent (24 of 83). 14 returned a timeout or network error. 45 were not refused: the checked files and homepage loaded normally. Source: Agent Access Index · NRF Top 100 Retailers 2026 · n=83 · checked on 5 dates, Oct 31 to Nov 23, 2026 · latest run Nov 23, 2026. Logged-out public pages only. Category aggregates; no site names.](charts/headline.png)
 
-The headline chart is drawn from the latest snapshot in `data.js` (run date 2026-11-23). Rebuild with `python3 scripts/headline-chart.py` and `node scripts/render-headline.mjs`. It is on this branch only and is not on the live site until published.
+The headline chart is drawn from the latest snapshot in `data.js` (run date 2026-11-23). Rebuild with `python3 scripts/headline-chart.py` and `node scripts/render-headline.mjs`.
 
 Dashboard: https://aidvalor.github.io/agent-access-index-site/
 
