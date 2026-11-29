@@ -137,6 +137,11 @@ button.btn{border:0;font:inherit;font-weight:600;cursor:pointer}.btn .ico{stroke
 @media(max-width:680px){.rp{padding:14px}.rp-stage{grid-template-columns:1fr}.rp-keys{display:none}.tbars .row{grid-template-columns:1fr auto}.hact .btn{width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.in{animation:none}}
 .xbtn:focus-visible,.rowbtn:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+figure.chart{margin:16px 0 0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+figure.chart img{width:100%;height:auto;display:block;max-width:100%}
+figure.chart img.chart-wide{display:block}
+figure.chart img.chart-narrow{display:none}
+@media(max-width:680px){figure.chart img.chart-wide{display:none}figure.chart img.chart-narrow{display:block}}
 </style></head><body>
 <a class="skip" href="#h1">Skip to findings</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -174,6 +179,11 @@ button.btn{border:0;font:inherit;font-weight:600;cursor:pointer}.btn .ico{stroke
 <div class="sub" id="hsub"></div>
 <p class="hact"><a class="btn" id="hero-go" href="#replay"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>Replay one shopping question</a><span class="mut">Watch where an AI answer sends a shopper, link by link. About 15 seconds.</span></p>
 </section>
+
+<figure class="chart" id="headline-chart">
+<img class="chart-wide" src="charts/headline.svg" width="1600" height="526" alt="88% of top US retailers publish no AI-agent rules 73 of 83 sites in the NRF Top 100 Retailers 2026 had no published AI-agent rules as of the latest check on Nov 23, 2026. 10 had some published rule (6 named agents allowed, 2 disallow training crawlers only, 2 disallow agents or *). 29% refused a labeled agent (24 of 83). 14 returned a timeout or network error. 45 were not refused: the checked files and homepage loaded normally. Source: Agent Access Index · NRF Top 100 Retailers 2026 · n=83 · checked on 5 dates, Oct 31 to Nov 23, 2026 · latest run Nov 23, 2026. Logged-out public pages only. Category aggregates; no site names.">
+<img class="chart-narrow" src="charts/headline-narrow.svg" width="390" height="649" alt="88% of top US retailers publish no AI-agent rules 73 of 83 sites in the NRF Top 100 Retailers 2026 had no published AI-agent rules as of the latest check on Nov 23, 2026. 10 had some published rule (6 named agents allowed, 2 disallow training crawlers only, 2 disallow agents or *). 29% refused a labeled agent (24 of 83). 14 returned a timeout or network error. 45 were not refused: the checked files and homepage loaded normally. Source: Agent Access Index · NRF Top 100 Retailers 2026 · n=83 · checked on 5 dates, Oct 31 to Nov 23, 2026 · latest run Nov 23, 2026. Logged-out public pages only. Category aggregates; no site names.">
+</figure>
 
 <div class="kpis" id="kpis"></div>
 <div class="card spark" hidden><div><div style="font-weight:600">Trend</div><div class="mut" style="font-size:12px">Series begins Oct 30, 2026.</div></div></div>
