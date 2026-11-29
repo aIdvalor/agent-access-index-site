@@ -1,14 +1,14 @@
 {
-  "title": "88% of top US retailers publish no AI-agent rules",
-  "alt": "88% of top US retailers publish no AI-agent rules 73 of 83 sites in the NRF Top 100 Retailers 2026 had no published AI-agent rules as of the latest check on Nov 23, 2026. 10 had some published rule (6 named agents allowed, 2 disallow training crawlers only, 2 disallow agents or *). 29% refused a labeled agent (24 of 83). 14 returned a timeout or network error. 45 were not refused: the checked files and homepage loaded normally. Source: Agent Access Index \u00b7 NRF Top 100 Retailers 2026 \u00b7 n=83 \u00b7 checked on 5 dates, Oct 31 to Nov 23, 2026 \u00b7 latest run Nov 23, 2026. Logged-out public pages only. Category aggregates; no site names.",
-  "source": "Source: Agent Access Index \u00b7 NRF Top 100 Retailers 2026 \u00b7 n=83 \u00b7 checked on 5 dates, Oct 31 to Nov 23, 2026 \u00b7 latest run Nov 23, 2026. Logged-out public pages only. Category aggregates; no site names.",
+  "title": "88% of NRF Top 100 retailers published no AI-agent rules",
+  "alt": "73 of 83 sites in the NRF Top 100 Retailers 2026 (88%) had no published AI-agent rules as of Nov 23, 2026. 10 of 83 had some published rule (6 named agents allowed, 2 disallow training crawlers only, 2 disallow agents or *). Source: Agent Access Index \u00b7 NRF Top 100 Retailers 2026 \u00b7 n=83 \u00b7 as of Nov 23, 2026. Logged-out public pages only. Category aggregates; no site names.",
+  "source": "Source: Agent Access Index \u00b7 NRF Top 100 Retailers 2026 \u00b7 n=83 \u00b7 as of Nov 23, 2026. Logged-out public pages only. Category aggregates; no site names.",
   "wide": {
     "width": 1600,
-    "height": 526
+    "height": 370
   },
   "narrow": {
     "width": 390,
-    "height": 649
+    "height": 479
   },
   "numbers": {
     "n": 83,

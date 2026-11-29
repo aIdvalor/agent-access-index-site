@@ -1,12 +1,12 @@
 # Agent Access Index
 
-A category-level index of how retail and commerce sites treat AI agents. Logged-out weekly check of public policy files, n=83 sites from the NRF Top 100 Retailers 2026, checked 5 dates, Oct 31 to Nov 23, 2026.
+A category-level index of how retail and commerce sites treat AI agents. Logged-out weekly check of public policy files. Latest snapshot, Nov 23, 2026: n=83 sites from the NRF Top 100 Retailers 2026 (also checked on four earlier dates, Oct 31–Nov 16).
 
-**Finding:** 88% of top US retailers (73 of 83) publish no AI-agent rules. 29% (24 of 83) refused our labeled agent.
+**Finding (as of Nov 23, 2026):** 88% of NRF Top 100 retailers (73 of 83) published no AI-agent rules in robots.txt. 29% refused a labeled agent (24 of 83). The 14 timeouts and network errors are included in the 83 and excluded from the 24: they are not refusals. 45 of 83 were not refused. Refused means HTTP 403 or 429, or a bot-challenge page; cause not established. The same 83 sites were also checked on four earlier dates (Oct 31–Nov 16); those rates moved (no-rules 83% → 88%, refusal 35% → 29%).
 
-![88% of top US retailers publish no AI-agent rules 73 of 83 sites in the NRF Top 100 Retailers 2026 had no published AI-agent rules as of the latest check on Nov 23, 2026. 10 had some published rule (6 named agents allowed, 2 disallow training crawlers only, 2 disallow agents or *). 29% refused a labeled agent (24 of 83). 14 returned a timeout or network error. 45 were not refused: the checked files and homepage loaded normally. Source: Agent Access Index · NRF Top 100 Retailers 2026 · n=83 · checked on 5 dates, Oct 31 to Nov 23, 2026 · latest run Nov 23, 2026. Logged-out public pages only. Category aggregates; no site names.](charts/headline.png)
+![73 of 83 sites in the NRF Top 100 Retailers 2026 (88%) had no published AI-agent rules as of Nov 23, 2026. 10 of 83 had some published rule (6 named agents allowed, 2 disallow training crawlers only, 2 disallow agents or *). Source: Agent Access Index · NRF Top 100 Retailers 2026 · n=83 · as of Nov 23, 2026. Logged-out public pages only. Category aggregates; no site names.](charts/headline.png)
 
-The headline chart is drawn from the latest snapshot in `data.js` (run date 2026-11-23). Rebuild with `python3 scripts/headline-chart.py` and `node scripts/render-headline.mjs`.
+The headline chart is drawn from the latest snapshot in `data.js` (run date 2026-11-23) and shows one number, with its denominator. Rebuild with `python3 scripts/headline-chart.py` and `node scripts/render-headline.mjs`.
 
 Dashboard: https://aidvalor.github.io/agent-access-index-site/
 

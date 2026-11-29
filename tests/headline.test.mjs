@@ -13,7 +13,7 @@ const someRule = T.robots.disallow_agents + T.robots.disallow_training_only + T.
 const notRefused = T.n - T.refused - T.errors;
 const noRulesPct = pct(T.no_rules, T.n);
 const refusedPct = pct(T.refused, T.n);
-const title = `${noRulesPct}% of top US retailers publish no AI-agent rules`;
+const title = `${noRulesPct}% of NRF Top 100 retailers published no AI-agent rules`;
 
 const wide = readFileSync(join(ROOT, "charts/headline.svg"), "utf8");
 const narrow = readFileSync(join(ROOT, "charts/headline-narrow.svg"), "utf8");
@@ -26,22 +26,18 @@ const indexAlts = [...index.matchAll(/id="headline-chart"[\s\S]*?<\/figure>/g)].
 );
 const readmeAlt = decode((readme.match(/!\[([\s\S]*?)\]\(charts\/headline\.png\)/) || ["", ""])[1]);
 
-function assertTotals(text, label) {
-  assert.match(text, new RegExp(title.replace(/%/g, "\\%")), label + " title");
+function assertChartClaim(text, label) {
   assert.match(text, new RegExp(`${T.no_rules} of ${T.n}`), label + " 73 of 83");
   assert.match(text, new RegExp(`${noRulesPct}%`));
-  assert.match(text, new RegExp(`${refusedPct}% refused`));
-  assert.match(text, new RegExp(`${T.refused} of ${T.n}`));
-  assert.match(text, new RegExp(String(T.errors)));
-  assert.match(text, new RegExp(String(notRefused)));
   assert.match(text, new RegExp(String(someRule)));
   assert.match(text, new RegExp(String(T.robots.named_allowed)));
   assert.match(text, new RegExp(String(T.robots.disallow_training_only)));
   assert.match(text, new RegExp(String(T.robots.disallow_agents)));
   assert.match(text, /Nov 23, 2026/);
-  assert.match(text, /Oct 31 to Nov 23, 2026/);
   assert.match(text, /NRF Top 100 Retailers 2026/);
   assert.match(text, /no site names/i);
+  assert.doesNotMatch(text, new RegExp(`${refusedPct}% refused`));
+  assert.doesNotMatch(text, /labeled agent/i);
 }
 
 function hosts(text) {
@@ -54,17 +50,27 @@ test("chart numbers come from the latest data.js snapshot", () => {
   assert.equal(T.n, 83);
   assert.equal(T.no_rules + someRule, T.n);
   assert.equal(T.refused + T.errors + notRefused, T.n);
-  for (const raw of [wide, narrow]) assertTotals(plain(raw), "svg");
+  for (const raw of [wide, narrow]) assertChartClaim(plain(raw), "svg");
   assert.equal(indexAlts.length, 2, "wide and narrow alts on the page");
   assert.equal(indexAlts[0], indexAlts[1]);
-  assertTotals(indexAlts[0], "index alt");
-  assertTotals(readmeAlt, "readme alt");
+  assertChartClaim(indexAlts[0], "index alt");
+  assertChartClaim(readmeAlt, "readme alt");
   for (const raw of [wide, narrow]) {
     assert.match(raw, new RegExp(`${T.no_rules}  no published rules`));
-    assert.match(raw, new RegExp(`${T.refused}  refused`));
-    assert.match(raw, new RegExp(`${T.errors}  errors`));
-    assert.match(raw, new RegExp(`${notRefused}  not refused`));
+    assert.match(raw, new RegExp(`${someRule}  some published rule`));
+    assert.doesNotMatch(plain(raw), / labeled agent/i);
   }
+  // Page and README still state the refusal mix, off the graphic.
+  assert.match(index, /24 of 83/);
+  assert.match(readme, /24 of 83/);
+  assert.match(index, /included in the 83 and excluded from the 24/);
+  assert.match(readme, /included in the 83 and excluded from the 24/);
+  assert.match(index, /Nov 23, 2026/);
+  assert.match(readme, /as of Nov 23, 2026/);
+  assert.match(index, /83% → 88%/);
+  assert.match(readme, /83% → 88%/);
+  assert.doesNotMatch(index, /Series begins Oct 30/);
+  assert.match(index, /does not count as a published AI-agent rule/);
 });
 
 test("chart, page alt and README alt name no individual sites", () => {
@@ -80,7 +86,7 @@ test("1600px PNG exists and the page wires both SVGs", () => {
   assert.equal(png.subarray(0, 8).toString("binary"), "\x89PNG\r\n\x1a\n");
   assert.equal(png.readUInt32BE(16), 1600, "PNG width");
   const height = png.readUInt32BE(20);
-  assert.ok(height > 400 && height < 900, `PNG height ${height}`);
+  assert.ok(height > 200 && height < 700, `PNG height ${height}`);
   assert.ok(existsSync(join(ROOT, "charts/headline.svg")));
   assert.ok(existsSync(join(ROOT, "charts/headline-narrow.svg")));
   assert.match(index, /src="charts\/headline\.svg"/);

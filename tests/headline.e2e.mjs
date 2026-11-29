@@ -52,7 +52,7 @@ for (const [name, opts] of [
   p.on("console", m => { if (/Content Security Policy|Refused to/i.test(m.text())) csp.push(`${name}: ${m.text()}`); });
   await p.goto(url, { waitUntil: "networkidle" });
   ok((await p.locator("h1").count()) === 1, `${name}: one h1`);
-  ok(/88% of top US retailers publish no AI-agent rules/.test(await p.textContent("h1")), `${name}: h1`);
+  ok(/As of Nov 23, 2026, 88% of NRF Top 100 retailers \(73 of 83\) published no AI-agent rules/.test(await p.textContent("h1")), `${name}: h1`);
   const chart = p.locator("#headline-chart");
   ok(await chart.count() === 1, `${name}: headline chart present`);
   const visible = name === "mobile" ? "img.chart-narrow" : "img.chart-wide";
@@ -60,7 +60,7 @@ for (const [name, opts] of [
   ok(await p.locator(`#headline-chart ${visible}`).isVisible(), `${name}: expected chart visible`);
   ok(!(await p.locator(`#headline-chart ${hidden}`).isVisible()), `${name}: other chart hidden`);
   const alt = await p.getAttribute(`#headline-chart ${visible}`, "alt");
-  ok(/73 of 83/.test(alt) && /24 of 83/.test(alt) && /Nov 23, 2026/.test(alt), `${name}: alt has totals and date`);
+  ok(/73 of 83/.test(alt) && /88%/.test(alt) && /Nov 23, 2026/.test(alt) && !/24 of 83/.test(alt) && !/29%/.test(alt), `${name}: alt is the one-number Nov 23 claim`);
   ok(!/\.com|\.net|\.org/.test(alt.replace(/no site names/g, "")), `${name}: alt has no hostnames`);
   const box = await p.locator(`#headline-chart ${visible}`).boundingBox();
   ok(box && box.height > 80, `${name}: chart has height`);

@@ -64,22 +64,18 @@ def facts(data: dict) -> dict:
         f"{fmt_day(first, year=True)} to {fmt_day(last, year=True)}"
     )
     frame = data["frame"]
-    title = f"{pct(no_rules, n)}% of top US retailers publish no AI-agent rules"
+    title = f"{pct(no_rules, n)}% of NRF Top 100 retailers published no AI-agent rules"
     source = (
-        f"Source: Agent Access Index · {frame} · n={n} · checked on "
-        f"{len(runs)} dates, {span} · latest run {fmt_day(run, year=True)}. "
+        f"Source: Agent Access Index · {frame} · n={n} · as of {fmt_day(run, year=True)}. "
         "Logged-out public pages only. Category aggregates; no site names."
     )
     alt = (
-        f"{title} {no_rules} of {n} sites in the {frame} had no published AI-agent rules "
-        f"as of the latest check on {fmt_day(run, year=True)}. "
-        f"{some_rule} had some published rule "
+        f"{no_rules} of {n} sites in the {frame} ({pct(no_rules, n)}%) had no published "
+        f"AI-agent rules as of {fmt_day(run, year=True)}. "
+        f"{some_rule} of {n} had some published rule "
         f"({robots['named_allowed']} named agents allowed, "
         f"{robots['disallow_training_only']} disallow training crawlers only, "
         f"{robots['disallow_agents']} disallow agents or *). "
-        f"{pct(refused, n)}% refused a labeled agent ({refused} of {n}). "
-        f"{errors} returned a timeout or network error. "
-        f"{not_refused} were not refused: the checked files and homepage loaded normally. "
         f"{source}"
     )
     return {
@@ -102,7 +98,7 @@ def facts(data: dict) -> dict:
         "source": source,
         "alt": alt,
         "sub": f"{no_rules} of {n} sites in the {frame}",
-        "as_of": f"Latest check {fmt_day(run, year=True)}",
+        "as_of": f"As of {fmt_day(run, year=True)}",
     }
 
 
@@ -176,7 +172,7 @@ def wide(f: dict) -> tuple[int, float, str]:
     # One-sentence title; the percentage is the accent.
     title_size, title_lead = 40, 48
     pct_s = f"{f['no_rules_pct']}%"
-    rest = f" of top US retailers publish no AI-agent rules"
+    rest = f" of NRF Top 100 retailers published no AI-agent rules"
     # Draw as two tspans on one line
     parts.append(
         f'<text x="{margin}" y="{y + title_size}" font-family="{FONT}" font-size="{title_size}" '
@@ -213,27 +209,6 @@ def wide(f: dict) -> tuple[int, float, str]:
     parts.append(tspan_lines([breakdown], margin, y, 15, 20, MUTED, "400"))
     y += 40
 
-    # Result bar
-    parts.append(tspan_lines(["LABELED-AGENT CHECK"], margin, y, 13, 16, MUTED, "600"))
-    y += 20
-    parts.append(
-        f'<text x="{margin}" y="{y + 22}" font-family="{FONT}" font-size="22" font-weight="700" fill="{INK}">'
-        f'<tspan fill="{ACCENT}">{f["refused_pct"]}%</tspan>'
-        f'<tspan> refused a labeled agent</tspan></text>'
-    )
-    y += 36
-    segs2 = [(f["refused"], ACCENT), (f["errors"], "hatch"), (f["not_refused"], OK)]
-    bar_parts, laid2 = stacked_bar(margin, y, inner, bar_h, segs2, "headline-hatch")
-    parts.extend(bar_parts)
-    y += bar_h + 24
-    result_labels = [
-        (laid2[0][0], f"{f['refused']}  refused", ACCENT, "start"),
-        (laid2[1][0] + laid2[1][1] / 2, f"{f['errors']}  errors", MUTED, "middle"),
-        (laid2[2][0] + laid2[2][1], f"{f['not_refused']}  not refused", MUTED, "end"),
-    ]
-    for x, text, color, anchor in result_labels:
-        parts.append(tspan_lines([text], x, y, 16, 20, color, "600", anchor))
-    y += 40
 
     for line_i, line in enumerate(wrap(f["source"], 128)):
         parts.append(tspan_lines([line], margin, y, 14, 18, MUTED, "400"))
@@ -257,7 +232,7 @@ def narrow(f: dict) -> tuple[int, float, str]:
     # Big percentage, then the rest of the sentence wrapped.
     parts.append(tspan_lines([f"{f['no_rules_pct']}%"], margin, y + 52, 52, 52, ACCENT, "700"))
     y += 64
-    title_rest = wrap("of top US retailers publish no AI-agent rules", 28)
+    title_rest = wrap("of NRF Top 100 retailers published no AI-agent rules", 28)
     parts.append(tspan_lines(title_rest, margin, y + 20, 20, 26, INK, "700"))
     y += 20 + (len(title_rest) - 1) * 26 + 20
     sub_lines = [f"{f['no_rules']} of {f['n']} sites in the", f"{f['frame']}.", f"{f['as_of']}."]
@@ -289,27 +264,6 @@ def narrow(f: dict) -> tuple[int, float, str]:
     parts.append(tspan_lines(br, margin, y + 13, 12, 16, MUTED, "400"))
     y += 13 + (len(br) - 1) * 16 + 24
 
-    parts.append(tspan_lines(["LABELED-AGENT CHECK"], margin, y, 11, 14, MUTED, "600"))
-    y += 20
-    parts.append(
-        f'<text x="{margin}" y="{y + 18}" font-family="{FONT}" font-size="18" font-weight="700" fill="{INK}">'
-        f'<tspan fill="{ACCENT}">{f["refused_pct"]}%</tspan>'
-        f'<tspan> refused a labeled agent</tspan></text>'
-    )
-    y += 28
-    segs2 = [(f["refused"], ACCENT), (f["errors"], "hatch"), (f["not_refused"], OK)]
-    bar_parts, _ = stacked_bar(margin, y, inner, bar_h, segs2, "headline-narrow-hatch")
-    parts.extend(bar_parts)
-    y += bar_h + 18
-    legend2 = [
-        (ACCENT, f"{f['refused']}  refused"),
-        ("hatch", f"{f['errors']}  errors"),
-        (OK, f"{f['not_refused']}  not refused"),
-    ]
-    for color, label in legend2:
-        parts.append(swatch(margin, y - 9, color, "headline-narrow-hatch"))
-        parts.append(tspan_lines([label], margin + 16, y, 14, 18, INK, "600"))
-        y += 20
     y += 16
     src_lines = wrap(f["source"], 48)
     parts.append(tspan_lines(src_lines, margin, y, 12, 16, MUTED, "400"))
