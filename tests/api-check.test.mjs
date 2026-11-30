@@ -1,0 +1,171 @@
+import assert from "node:assert/strict";
+import { classifyRobots, parseRobots, GROUPS } from "../lib/robots-classify.mjs";
+import { parseDomain, isPrivateAddress, handleCheck, rateLimit, _resetRateLimit } from "../lib/check.mjs";
+import { createServer } from "node:http";
+
+function classifyFixture(text) { return classifyRobots(text); }
+
+// --- parse / classify ---
+{
+  const none = classifyFixture("User-agent: *\nAllow: /\n");
+  assert.equal(none.overall, "none");
+  assert.equal(none.published, false);
+  assert.equal(none.groups.training.status, "none");
+  assert.equal(none.groups.search.status, "none");
+  assert.equal(none.groups.shopping.status, "none");
+}
+{
+  const star = classifyFixture("User-agent: *\nDisallow: /\n");
+  assert.equal(star.published, true);
+  assert.equal(star.overall, "partial");
+  assert.equal(star.groups.search.status, "partial");
+}
+{
+  const trainingOnly = classifyFixture(`
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Disallow: /
+`);
+  assert.equal(trainingOnly.groups.training.status, "pass");
+  assert.equal(trainingOnly.groups.search.status, "none");
+  assert.equal(trainingOnly.overall, "partial");
+}
+{
+  const openNamed = classifyFixture(`
+User-agent: OAI-SearchBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+Allow: /
+User-agent: ChatGPT-User
+User-agent: Claude-User
+User-agent: Perplexity-User
+Allow: /
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Disallow: /
+`);
+  assert.equal(openNamed.groups.search.status, "pass");
+  assert.equal(openNamed.groups.shopping.status, "pass");
+  assert.equal(openNamed.groups.training.status, "pass");
+  assert.equal(openNamed.overall, "pass");
+}
+{
+  const partialSearch = classifyFixture("User-agent: PerplexityBot\nDisallow: /\n");
+  assert.equal(partialSearch.groups.search.status, "partial");
+  assert.equal(partialSearch.groups.search.named, 1);
+}
+
+// --- validation / SSRF ---
+assert.equal(parseDomain("").ok, false);
+assert.equal(parseDomain("example.com").ok, true);
+assert.equal(parseDomain("example.com").host, "example.com");
+assert.equal(parseDomain("https://Example.COM/path?q=1").host, "example.com");
+assert.equal(parseDomain("http://user:pass@example.com").ok, false);
+assert.equal(parseDomain("file://example.com").ok, false);
+assert.equal(parseDomain("127.0.0.1").ok, false);
+assert.equal(parseDomain("localhost").ok, false);
+assert.equal(parseDomain("localhost.localdomain").ok, false);
+assert.equal(parseDomain("foo.local").ok, false);
+assert.equal(parseDomain("metadata.google.internal").ok, false);
+assert.equal(parseDomain("example.com:8080").ok, false);
+assert.equal(parseDomain("[::1]").ok, false);
+assert.ok(isPrivateAddress("127.0.0.1"));
+assert.ok(isPrivateAddress("10.0.0.5"));
+assert.ok(isPrivateAddress("192.168.1.1"));
+assert.ok(isPrivateAddress("172.16.9.1"));
+assert.ok(isPrivateAddress("169.254.169.254"));
+assert.ok(isPrivateAddress("::1"));
+assert.ok(isPrivateAddress("fc00::1"));
+assert.ok(isPrivateAddress("fe80::1"));
+assert.equal(isPrivateAddress("1.1.1.1"), false);
+assert.equal(isPrivateAddress("8.8.8.8"), false);
+
+// lookup to a private IP must be rejected without fetching
+{
+  let fetched = false;
+  const r = await handleCheck({
+    domain: "example.com",
+    clientIp: "test-ssrf",
+    lookupFn: async () => [{ address: "127.0.0.1", family: 4 }],
+    fetchFn: async () => { fetched = true; return new Response("User-agent: *\nAllow: /"); }
+  });
+  assert.equal(r.httpStatus, 400);
+  assert.equal(r.body.ok, false);
+  assert.equal(fetched, false);
+}
+
+// happy path with mock DNS + fetch
+{
+  const robots = `User-agent: GPTBot\nDisallow: /\nUser-agent: *\nAllow: /\n`;
+  const r = await handleCheck({
+    domain: "example.com",
+    clientIp: "test-ok",
+    lookupFn: async () => [{ address: "93.184.216.34", family: 4 }],
+    fetchFn: async (url, opts) => {
+      assert.equal(new URL(url).pathname, "/robots.txt");
+      assert.equal(opts.redirect, "manual");
+      return new Response(robots, { status: 200, headers: { "content-type": "text/plain" } });
+    }
+  });
+  assert.equal(r.httpStatus, 200);
+  assert.equal(r.body.ok, true);
+  assert.equal(r.body.domain, "example.com");
+  assert.equal(r.body.groups.training.status, "partial");
+  assert.equal(r.body.groups.search.status, "none");
+}
+
+// redirect to private host is blocked
+{
+  const r = await handleCheck({
+    domain: "example.com",
+    clientIp: "test-redir",
+    lookupFn: async (host) => {
+      if (host === "example.com") return [{ address: "93.184.216.34", family: 4 }];
+      return [{ address: "127.0.0.1", family: 4 }];
+    },
+    fetchFn: async (url) => {
+      if (new URL(url).hostname === "example.com") {
+        return new Response("", { status: 302, headers: { location: "https://localhost/robots.txt" } });
+      }
+      throw new Error("should not fetch localhost");
+    }
+  });
+  assert.equal(r.body.ok, false);
+}
+
+// 404 → none
+{
+  const r = await handleCheck({
+    domain: "example.com",
+    clientIp: "test-404",
+    lookupFn: async () => [{ address: "93.184.216.34", family: 4 }],
+    fetchFn: async () => new Response("not found", { status: 404 })
+  });
+  assert.equal(r.httpStatus, 200);
+  assert.equal(r.body.overall, "none");
+  assert.equal(r.body.missing, true);
+}
+
+// rate limit
+{
+  _resetRateLimit();
+  let last;
+  for (let i = 0; i < 9; i++) {
+    last = await handleCheck({
+      domain: "not a domain!!!",
+      clientIp: "rate-ip",
+      now: 1_000
+    });
+  }
+  assert.equal(last.httpStatus, 429);
+}
+
+// groups lists stay as documented
+assert.deepEqual(GROUPS.training, ["GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Extended"]);
+assert.ok(parseRobots("User-agent: *\nDisallow: /\n").groups.length === 1);
+
+console.log("api-check.test.mjs: ok");
