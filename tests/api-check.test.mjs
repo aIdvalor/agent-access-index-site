@@ -59,6 +59,39 @@ Disallow: /
   assert.equal(partialSearch.groups.search.named, 1);
 }
 
+// --- Index definition: blanket "* / Disallow: /" is a rule; a partial Disallow for * is not ---
+{
+  const blanket = classifyFixture("User-agent: *\nDisallow: /\n");
+  assert.equal(blanket.published, true);
+  assert.equal(blanket.overall, "partial");
+  for (const g of ["training", "search", "shopping"]) assert.equal(blanket.groups[g].status, "partial");
+  const partialStar = classifyFixture("User-agent: *\nDisallow: /cart\nDisallow: /checkout\n");
+  assert.equal(partialStar.published, false);
+  assert.equal(partialStar.overall, "none");
+}
+// --- neutral grading: complete = all named, regardless of allow or disallow ---
+{
+  const allBlocked = classifyFixture(`
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: OAI-SearchBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: ChatGPT-User
+User-agent: Claude-User
+User-agent: Perplexity-User
+Disallow: /
+`);
+  assert.equal(allBlocked.overall, "pass");
+  assert.match(allBlocked.groups.shopping.detail, /named, with a rule for \//);
+  assert.doesNotMatch(JSON.stringify(allBlocked), /allowed to reach/);
+  const namedNoRoot = classifyFixture("User-agent: ChatGPT-User\nUser-agent: Claude-User\nUser-agent: Perplexity-User\nDisallow: /private\n");
+  assert.equal(namedNoRoot.groups.shopping.status, "pass");
+  assert.doesNotMatch(namedNoRoot.groups.shopping.detail, /rule for \//);
+}
+
 // --- validation / SSRF ---
 assert.equal(parseDomain("").ok, false);
 assert.equal(parseDomain("example.com").ok, true);

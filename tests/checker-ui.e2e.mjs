@@ -61,11 +61,11 @@ try {
   await page.waitForSelector("#result:not([hidden])");
   ok(JSON.parse(lastBody).domain === "example.com", "normalized bare domain in POST body");
   ok(!/example/.test(lastUrl), "domain not in the request URL");
-  ok(/Pass/.test(await page.textContent("#result-overall")), "pass verdict");
+  ok(/Complete/.test(await page.textContent("#result-overall")), "pass verdict");
   ok(!(await page.isVisible("#result-fix")) && await page.isVisible("#result-set"), "pass shows set line");
   for (const m of ["partial", "none", "norobots"]) {
     await submitWith("example.com", m);
-    await page.waitForFunction((x) => document.querySelector("#result-note").textContent.includes(x), { partial: "Some AI-agent", none: "No AI-agent rules are published", norobots: "No robots.txt was found" }[m]);
+    await page.waitForFunction((x) => document.querySelector("#result-note").textContent.includes(x), { partial: "Some AI-agent groups are named", none: "No AI-agent rules in this robots.txt", norobots: "No robots.txt was found" }[m]);
     ok(await page.isVisible("#result-fix"), m + " shows fix");
   }
   ok(/No robots.txt was found/.test(await page.textContent("#result-note")), "no robots.txt copy");

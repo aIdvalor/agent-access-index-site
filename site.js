@@ -3,9 +3,10 @@
 (function () {
   "use strict";
 
-  /* Set to the deployed checker URL when it goes live (and add its origin to connect-src in the CSP meta tag).
+  /* Production checker: separate Vercel project (agent-access-checker), CORS-locked to this site. Local dev uses /api/check via scripts/dev-server.mjs.
      "/api/check" works with scripts/dev-server.mjs. If unreachable, the page falls back to the manual self-check. */
-  const CHECK_ENDPOINT = "/api/check";
+  const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const CHECK_ENDPOINT = LOCAL ? "/api/check" : "https://agent-access-checker.vercel.app/api/check";
   const CLIENT_TIMEOUT_MS = 15000;
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -47,7 +48,7 @@
     tip.style.left = "0px"; tip.style.top = "0px";
     const tw = tip.offsetWidth, th = tip.offsetHeight;
     let left = r.left + r.width / 2 - tw / 2;
-    left = Math.max(12, Math.min(left, vw - tw - 12));
+    left = Math.max(16, Math.min(left, vw - tw - 16));
     let top = r.bottom + 8;
     if (top + th > window.innerHeight - 8 && r.top - th - 8 > 8) top = r.top - th - 8;
     tip.style.left = Math.round(left) + "px";
@@ -101,12 +102,12 @@
     partial: '<svg class="st-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1a9 9 0 0 1 0 18Z" fill="#ffc857"/><circle cx="10" cy="10" r="9" fill="none" stroke="#ffc857" stroke-width="2"/></svg>',
     none: '<svg class="st-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="3" fill="none" stroke="#ff8a8a" stroke-width="2"/><path d="M6 10h8" stroke="#ff8a8a" stroke-width="2" stroke-linecap="round"/></svg>'
   };
-  const LABEL = { pass: "Pass", partial: "Partial", none: "None" };
+  const LABEL = { pass: "Complete", partial: "Partial", none: "Not named" };
   const GROUP = { training: "Training", search: "Search", shopping: "Shopping / user" };
   const NOTE = {
-    pass: "Every AI-agent group has a named, clear policy.",
-    partial: "Some AI-agent groups have a published rule. Others do not.",
-    none: "No AI-agent rules are published in this robots.txt."
+    pass: "Every AI-agent group is named in this robots.txt.",
+    partial: "Some AI-agent groups are named, or covered by a blanket block for all bots. Others are not.",
+    none: "No AI-agent rules in this robots.txt: no AI bot is named and there is no blanket block."
   };
   const MANUAL = '<a href="test.html">manual self-check</a>';
 
@@ -151,7 +152,7 @@
     void ov.offsetWidth;
     if (!reduce) ov.classList.add("pulse");
     $("result-note").textContent = data.missing
-      ? "No robots.txt was found on this site, so no AI-agent rules are published. You can add one at the site root."
+      ? "No robots.txt was found on this site, so it has no AI-agent rules. A robots.txt goes at the site root."
       : NOTE[overall];
     const dl = $("result-groups");
     dl.innerHTML = "";
@@ -174,7 +175,7 @@
   function failMessage(code, host) {
     const d = "<b>" + esc(host) + "</b>";
     switch (code) {
-      case "timeout": return ["timeout", d + " took too long to answer, so we could not read its robots.txt. This is not a verdict on the site. Try again, or use the " + MANUAL + "."];
+      case "timeout": return ["timeout", d + " took too long to answer, so we could not read its robots.txt (we waited about 5 seconds). This is not a verdict on the site. Try again, or use the " + MANUAL + "."];
       case "blocked": return ["blocked", d + " did not let our checker read its robots.txt. Some sites block automated requests. This is not a verdict on the site. Paste the file into the " + MANUAL + " instead."];
       case "rate_limited": return ["rate", "That is a lot of checks in a short time. Please wait a minute and try again."];
       case "invalid": return ["invalid", "That does not look like a public website domain. Try something like example.com."];
@@ -210,7 +211,7 @@
         });
         const data = await res.json().catch(() => null);
         if (data && data.ok) {
-          setMsg("done", "Check complete for <b>" + esc(data.domain) + "</b>: " + LABEL[data.overall] + ".");
+          setMsg("done", "Result for <b>" + esc(data.domain) + "</b>: " + (LABEL[data.overall] || "Not named") + ".");
           render(data);
         } else if (data && data.code) {
           const [state, html] = failMessage(data.code, n.host);

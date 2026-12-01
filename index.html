@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
-<title>Agent Access Index: 88% of NRF Top 100 retailers (73 of 83) published no AI-agent rules as of Nov 23, 2026</title>
-<meta name="description" content="As of Nov 23, 2026, 73 of 83 NRF Top 100 retailers (88%) published no AI-agent rules. 29% (24 of 83) refused a labeled agent. 14 of 83 returned a timeout or network error, counted as errors, not refusals.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://agent-access-checker.vercel.app; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Agent Access Index: 73 of the 83 NRF Top 100 retailers we checked have no AI-agent rules in robots.txt (Nov 23, 2026)</title>
+<meta name="description" content="As of Nov 23, 2026, 73 of the 83 NRF Top 100 retailers we checked (88%) had no AI-agent rules in their robots.txt. 29% (24 of 83) refused a labeled agent. 14 of 83 returned a timeout or network error, counted as errors, not refusals.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="88% of NRF Top 100 retailers (73 of 83) published no AI-agent rules as of Nov 23, 2026">
+<meta property="og:title" content="73 of the 83 NRF Top 100 retailers we checked have no AI-agent rules in robots.txt (Nov 23, 2026)">
 <meta property="og:description" content="As of Nov 23, 2026, 29% (24 of 83) refused a labeled agent. 14 of 83 returned a timeout or network error, counted as errors, not refusals. 45 of 83 were not refused.">
 <meta property="og:url" content="https://aidvalor.github.io/agent-access-index-site/">
 <meta property="og:image" content="https://aidvalor.github.io/agent-access-index-site/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="73 of 83 NRF Top 100 retailers (88%) had no published AI-agent rules as of Nov 23, 2026.">
+<meta property="og:image:alt" content="73 of the 83 NRF Top 100 retailers we checked (88%) had no AI-agent rules in robots.txt, Nov 23, 2026.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="88% of NRF Top 100 retailers (73 of 83) published no AI-agent rules as of Nov 23, 2026">
+<meta name="twitter:title" content="73 of the 83 NRF Top 100 retailers we checked have no AI-agent rules in robots.txt (Nov 23, 2026)">
 <meta name="twitter:description" content="As of Nov 23, 2026, 29% (24 of 83) refused a labeled agent. 14 of 83 returned a timeout or network error, counted as errors, not refusals. 45 of 83 were not refused.">
 <meta name="twitter:image" content="https://aidvalor.github.io/agent-access-index-site/og.png">
 <script>
@@ -44,7 +44,7 @@
     --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   }
   * { box-sizing: border-box; }
-  html { background: var(--bg); scroll-behavior: smooth; scroll-padding-top: calc(var(--top) + 12px); overflow-x: hidden; }
+  html { background: var(--bg); scroll-behavior: smooth; scroll-padding-top: 84px; overflow-x: hidden; }
   img, svg, table, .card, .hero-inner { max-width: 100%; }
   .bar-inner, nav[aria-label="Page"], .form, .group, .overall { min-width: 0; }
   .lede, .finding-title, .check-head, .sec-title, .wordmark { overflow-wrap: anywhere; }
@@ -76,7 +76,7 @@
   nav[aria-label="Page"] { display: flex; gap: 4px; }
   nav[aria-label="Page"] a {
     color: var(--fg); font-size: 15px; font-weight: 500; padding: 8px 12px; min-height: 44px;
-    display: inline-flex; align-items: center; border-radius: 8px; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center; min-width: 44px; border-radius: 8px; white-space: nowrap;
   }
   nav[aria-label="Page"] a:hover { background: #1c1c1e; text-decoration: none; }
 
@@ -132,18 +132,19 @@
     display: flex; align-items: center; justify-content: center; color: var(--muted); border-radius: 50%;
   }
   .scroll-cue svg { width: 26px; height: 26px; }
-  .js-anim .scroll-cue svg { animation: bob 2.2s ease-in-out infinite; }
+  .js-anim .scroll-cue svg { animation: bob 2.2s ease-in-out 2; } /* 2 cycles = 4.4s, under the WCAG 2.2.2 5s limit */
   @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
 
   .defs { display: grid; gap: 14px; margin: 0 0 40px; max-width: 46rem; }
   .defs p { margin: 0; font-size: 16px; color: var(--muted); }
   .defs p b { color: var(--fg); font-weight: 600; }
   .why { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 22px 24px; margin: 0 0 40px; max-width: 46rem; }
-  .why .kicker { font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+  .why .kicker { font-size: 15px; font-weight: 600; letter-spacing: 0.02em; color: var(--accent); margin: 0 0 8px; }
   .why p { margin: 0; }
   .why .note { margin-top: 10px; font-size: 16px; color: var(--muted); }
 
-  .section { padding: 40px 0 16px; scroll-margin-top: calc(var(--top) + 20px); }
+  .section { padding: 40px 0 16px; scroll-margin-top: 84px; }
+  main section[id], #main { scroll-margin-top: 84px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 36px 40px 32px; }
   .finding-title, .check-head, .sec-title {
     margin: 0 0 20px; font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1.15;
@@ -173,6 +174,7 @@
     text-decoration: underline dotted var(--accent); text-decoration-thickness: 2px; text-underline-offset: 5px;
   }
   .term:hover { color: var(--accent); }
+  .term:focus-visible { outline-offset: 3px; }
   .info {
     display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
     margin: -10px 0; padding: 0; background: none; border: 0; color: var(--muted); cursor: help; vertical-align: middle;
@@ -182,7 +184,7 @@
   .info:hover { color: var(--accent); }
   #tips { position: static; }
   .tip {
-    position: fixed; left: 0; top: 0; z-index: 60; max-width: min(320px, calc(100vw - 24px));
+    position: fixed; left: 0; top: 0; z-index: 60; max-width: min(340px, calc(100vw - 32px));
     background: #1d1d21; color: var(--fg); border: 1px solid var(--line); border-radius: 12px;
     padding: 10px 14px; font-size: 16px; line-height: 1.4; box-shadow: 0 10px 30px rgba(0,0,0,0.55);
     opacity: 0; visibility: hidden; transition: opacity 0.15s ease, visibility 0s linear 0.15s;
@@ -212,7 +214,7 @@
   .step-ico { flex: none; width: 48px; height: 48px; border-radius: 14px; background: rgba(62,240,192,0.12); color: var(--accent); display: flex; align-items: center; justify-content: center; }
   .step-ico svg { width: 28px; height: 28px; }
   .step-body { flex: 1; min-width: 0; display: grid; gap: 2px; }
-  .step-n { font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .step-n { font-size: 15px; font-weight: 600; letter-spacing: 0.02em; color: var(--muted); }
   .step-t { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
 
   .check-sub { margin: 0 0 22px; color: var(--muted); font-size: 16px; max-width: 46rem; }
@@ -229,6 +231,7 @@
     background: var(--accent); color: #08080a; border: 0; border-radius: 14px; padding: 14px 26px; min-height: 48px;
     font: inherit; font-weight: 600; cursor: pointer; transition: transform 0.15s var(--spring);
   }
+  .form button[type="submit"]:focus-visible { outline-offset: 4px; }
   .form button[type="submit"]:hover { transform: translateY(-1px); }
   .form button[type="submit"]:disabled { opacity: 0.7; cursor: wait; transform: none; }
   .live { margin: 12px 0 0; font-size: 16px; color: var(--muted); min-height: 1.5em; max-width: 46rem; }
@@ -243,7 +246,7 @@
   .result { margin-top: 20px; }
   .result[hidden] { display: none; }
   .result:focus { outline: none; }
-  .example-label { display: inline-block; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+  .example-label { display: inline-block; font-size: 15px; font-weight: 600; letter-spacing: 0.02em; color: var(--accent); margin-bottom: 14px; }
   .domain { margin: 0 0 4px; font-size: 16px; color: var(--muted); overflow-wrap: anywhere; }
   .overall { margin: 0 0 8px; font-size: 2rem; font-weight: 600; letter-spacing: -0.04em; display: flex; align-items: center; gap: 10px; }
   .overall.pulse { animation: pulse 0.5s var(--spring) 1; }
@@ -284,14 +287,13 @@
     .bar-inner { padding: 6px var(--safe); min-height: var(--top); }
     nav[aria-label="Page"] { width: 100%; justify-content: space-between; gap: 0; }
     nav[aria-label="Page"] a { padding: 8px 10px; }
-    .nav-long { display: none; }
     .strip { grid-template-columns: 1fr; }
     .method-btn { gap: 0 8px; }
     .cta { width: 100%; }
   }
   @media (max-width: 360px) {
     .pct { font-size: 4.6rem; }
-    nav[aria-label="Page"] a { padding: 8px 6px; }
+    nav[aria-label="Page"] a { padding: 8px 4px; font-size: 14.5px; }
   }
   @media (max-width: 420px) { .chip-dot { display: none; } }
 
@@ -304,7 +306,7 @@
       <a class="wordmark" href="#main">Agent Access Index</a>
       <nav aria-label="Page">
         <a href="#finding">Finding</a>
-        <a href="#check">Check<span class="nav-long">&nbsp;your site</span></a>
+        <a href="#check">Check site</a>
         <a href="#method">Method</a>
         <a href="#data">Data</a>
       </nav>
@@ -317,16 +319,14 @@
         <div class="glow" aria-hidden="true"></div>
         <div class="hero-inner">
           <p class="pct" id="hero-stat" aria-label="88 percent"><span class="pct-final">88</span>%</p>
-          <p class="lede">73 of 83 NRF Top 100 retailers published no AI-agent rules</p>
+          <p class="lede">73 of the 83 NRF Top 100 retailers we checked have no <button type="button" class="term" data-tip="tip-rules" aria-describedby="tip-rules">AI-agent rules</button> in their robots.txt</p>
           <div class="chip-row">
-            <button class="method-btn" type="button" id="method-chip" aria-expanded="false" aria-controls="method-panel" aria-label="Snapshot Nov 23, 2026 · 83 retailers · method: how this was measured">
-              <span class="chip-seg">Snapshot Nov 23, 2026</span><span class="chip-dot" aria-hidden="true">·</span><span class="chip-seg">83 retailers</span><span class="chip-dot" aria-hidden="true">·</span><span class="chip-seg chip-link">method</span>
+            <button class="method-btn" type="button" id="method-chip" aria-expanded="false" aria-controls="method-panel">
+              <span class="chip-seg">Nov 23, 2026 snapshot</span><span class="chip-dot" aria-hidden="true">·</span><span class="chip-seg">83 retailers</span><span class="chip-dot" aria-hidden="true">·</span><span class="chip-seg chip-link">How we measured</span>
             </button>
-            <p class="next">Next snapshot: December 2026</p>
           </div>
           <div class="method-panel" id="method-panel" hidden>
-            <p>Sites are the NRF Top 100 Retailers 2026, grouped by primary category; categories with fewer than 10 retailers merged; one company excluded. A logged-out check of public policy files (robots.txt, llms.txt, /.well-known) and the homepage. n=83, 5 dates, Oct 31 to Nov 23, 2026. Headline figures are the Nov 23, 2026 snapshot. Dated observations, not statements of intent.</p>
-            <p><a href="#method">Full method</a></p>
+            <p>We read each retailer’s public robots.txt, the file where sites tell bots what they may visit. We checked on 5 dates from Oct 31 to Nov 23; headline figures are Nov 23. <a href="#method">Full method below.</a></p>
           </div>
           <a class="cta" id="hero-cta" href="#check">How does your site fare?</a>
         </div>
@@ -334,13 +334,13 @@
       </section>
 
       <div class="defs">
-        <p><b>No AI-agent rules</b> means robots.txt does not name AI agents or crawlers (allow or disallow), and has no Disallow group for *.</p>
+        <p><b>No AI-agent rules</b> means robots.txt names no AI bot (allow or disallow) and has no blanket block (<code>User-agent: *</code> with <code>Disallow: /</code>).</p>
         <p><b>Why 83 of 100.</b> 83 of the NRF Top 100 were covered. The rest were not covered, including one company excluded over a potential conflict of interest.</p>
       </div>
 
       <aside class="why" aria-labelledby="why-title">
         <p class="kicker" id="why-title">Why this matters · context, not an Index finding</p>
-        <p>Agents are becoming the storefront. Blocking them can mean dropping off the menu.</p>
+        <p>More shoppers are asking AI assistants for product advice. Whether blocking those assistants costs a retailer visibility is not something this Index measures.</p>
         <p class="note">This is framing only. It is not an Index result and cites no third-party figures.</p>
       </aside>
 
@@ -444,7 +444,7 @@
 <g class="c" style="--i:81"><rect x="120" y="24" width="18" height="18" rx="3" fill="#141416" stroke="#ffc857" stroke-width="1.75"/><path d="M123 39 L135 27" stroke="#ffc857" stroke-width="1.4"/></g>
 <g class="c" style="--i:82"><rect x="144" y="24" width="18" height="18" rx="3" fill="#141416" stroke="#ffc857" stroke-width="1.75"/><path d="M147 39 L159 27" stroke="#ffc857" stroke-width="1.4"/></g>
 </g></svg>
-              <p class="legend"><span class="sw sw-err"></span><b>14</b> errors, shown separately <button type="button" class="info" data-tip="tip-errors" aria-describedby="tip-errors" aria-label="What counts as an error"><span class="info-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.25" fill="currentColor"/></svg></span></button></p>
+              <p class="legend"><span class="sw sw-err"></span><b>14</b> errors, shown separately <button type="button" class="info" data-tip="tip-errors" aria-describedby="tip-errors" aria-label="What are errors?"><span class="info-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.25" fill="currentColor"/></svg></span></button></p>
             </div>
           </div>
           <p class="clarify">24 of 83 refused (29%). The 14 errors stay in the 83 and are not counted as refusals.</p>
@@ -470,23 +470,23 @@
       <section class="section" id="actions" aria-labelledby="actions-title">
         <h2 class="sec-title" id="actions-title">What retailers can do</h2>
         <ol class="strip">
-          <li class="step"><span class="step-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 3h11l6 6v20H8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19 3v6h6M12 15h9M12 20h9M12 25h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="step-body"><span class="step-n">1</span><span class="step-t">Name the AI agents</span></span><button type="button" class="info" data-tip="tip-step1" aria-describedby="tip-step1" aria-label="More on step 1: name the AI agents"><span class="info-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.25" fill="currentColor"/></svg></span></button></li>
-          <li class="step"><span class="step-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="26" height="14" rx="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="21" cy="16" r="4" fill="currentColor"/></svg></span><span class="step-body"><span class="step-n">2</span><span class="step-t">Allow or disallow each</span></span><button type="button" class="info" data-tip="tip-step2" aria-describedby="tip-step2" aria-label="More on step 2: allow or disallow each group"><span class="info-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.25" fill="currentColor"/></svg></span></button></li>
-          <li class="step"><span class="step-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 15a10 10 0 0 0-18-5M6 17a10 10 0 0 0 18 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 4v6h6M24 28v-6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="step-body"><span class="step-n">3</span><span class="step-t">Recheck the file</span></span><button type="button" class="info" data-tip="tip-step3" aria-describedby="tip-step3" aria-label="More on step 3: recheck the file"><span class="info-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.25" fill="currentColor"/></svg></span></button></li>
+          <li class="step"><span class="step-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 3h11l6 6v20H8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19 3v6h6M12 15h9M12 20h9M12 25h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="step-body"><span class="step-n">1</span><span class="step-t">Name the AI agents</span></span></li>
+          <li class="step"><span class="step-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="26" height="14" rx="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="21" cy="16" r="4" fill="currentColor"/></svg></span><span class="step-body"><span class="step-n">2</span><span class="step-t">Allow or disallow each</span></span></li>
+          <li class="step"><span class="step-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 15a10 10 0 0 0-18-5M6 17a10 10 0 0 0 18 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 4v6h6M24 28v-6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="step-body"><span class="step-n">3</span><span class="step-t">Recheck the file</span></span></li>
         </ol>
       </section>
 
       <section class="section" id="check" aria-labelledby="check-title">
         <h2 class="check-head" id="check-title">How does your site fare?</h2>
-        <p class="check-sub">The checker fetches the site’s public robots.txt and does not store or publish the domain or the result. It uses no model.</p>
+        <p class="check-sub">We don’t save or publish your domain or result. Our hosting provider may keep standard request logs.</p>
         <form class="form" id="check-form" novalidate>
           <div class="field">
             <label for="domain">Retailer domain</label>
-            <input id="domain" name="domain" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="example.com" maxlength="253" aria-describedby="check-live">
+            <input id="domain" name="domain" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="example.com" maxlength="253" aria-describedby="check-live">
           </div>
           <button type="submit" id="check-btn">Check</button>
         </form>
-        <p class="live" id="check-live" aria-live="polite" data-state="empty">Type a domain like example.com and press Enter. A full web address works too.</p>
+        <p class="live" id="check-live" role="status" data-state="empty">Type a domain like example.com and press Enter. A full web address works too.</p>
         <noscript><p class="live">The live check needs JavaScript. Use the manual self-check below.</p></noscript>
         <p class="fix-fallback">Prefer to paste a file? Use the <a href="test.html">manual self-check</a>. It never leaves your browser.</p>
 
@@ -496,9 +496,9 @@
           <p class="overall" id="result-overall"></p>
           <p class="verdict-note" id="result-note"></p>
           <dl class="groups" id="result-groups"></dl>
-          <p class="set" id="result-set" hidden>You’re set. Your robots.txt names each AI-agent group with a clear policy.</p>
+          <p class="set" id="result-set" hidden>Every AI-agent group is named in this robots.txt.</p>
           <details class="disc" id="result-fix" hidden>
-            <summary>How to fix</summary>
+            <summary>How to add rules</summary>
             <ol>
               <li>Publish a robots.txt that names each AI-agent group: training, search, and shopping/user.</li>
               <li>State an allow or disallow for each group, so the policy is visible without guessing.</li>
@@ -515,9 +515,9 @@
             <p class="domain">example-store.com</p>
             <p class="overall"><svg class="st-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1a9 9 0 0 1 0 18Z" fill="#ffc857"/><circle cx="10" cy="10" r="9" fill="none" stroke="#ffc857" stroke-width="2"/></svg> Partial</p>
             <dl class="groups">
-              <div class="group"><dt><svg class="st-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="3" fill="none" stroke="#ff8a8a" stroke-width="2"/><path d="M6 10h8" stroke="#ff8a8a" stroke-width="2" stroke-linecap="round"/></svg> Training</dt><dd>None</dd><dd class="detail">No named rules for training crawlers.</dd></div>
+              <div class="group"><dt><svg class="st-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="3" fill="none" stroke="#ff8a8a" stroke-width="2"/><path d="M6 10h8" stroke="#ff8a8a" stroke-width="2" stroke-linecap="round"/></svg> Training</dt><dd>Not named</dd><dd class="detail">None of the 4 training crawlers are named.</dd></div>
               <div class="group"><dt><svg class="st-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1a9 9 0 0 1 0 18Z" fill="#ffc857"/><circle cx="10" cy="10" r="9" fill="none" stroke="#ffc857" stroke-width="2"/></svg> Search</dt><dd>Partial</dd><dd class="detail">1 of 3 search agents are named.</dd></div>
-              <div class="group"><dt><svg class="st-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#3ef0c0"/><path d="M6 10.5 8.8 13.2 14.2 7.2" fill="none" stroke="#08080a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Shopping / user</dt><dd>Pass</dd><dd class="detail">All 3 shopping/user agents are named and allowed to reach /.</dd></div>
+              <div class="group"><dt><svg class="st-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#3ef0c0"/><path d="M6 10.5 8.8 13.2 14.2 7.2" fill="none" stroke="#08080a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Shopping / user</dt><dd>Complete</dd><dd class="detail">All 3 shopping/user agents are named, with a rule for /.</dd></div>
             </dl>
             <p class="src">Made-up example. Not a live check and not a site in the Index.</p>
           </article>
@@ -534,7 +534,7 @@
               <li><b>Coverage.</b> 83 of the NRF Top 100. The rest were not covered, including one company excluded over a potential conflict of interest.</li>
               <li><b>One run per check date, one request per endpoint.</b> Each site got at most one request each to robots.txt, llms.txt, a few /.well-known files and the homepage (plus at most one retry after a timeout), capped at 8 requests, 2 seconds apart.</li>
               <li><b>robots.txt respected.</b> Any path robots.txt disallowed for our bot was skipped. On the first refusal we stopped checking that site.</li>
-              <li><b>Published rules.</b> robots.txt names AI agents or crawlers (allow or disallow), or has a Disallow group for *.</li>
+              <li><b>AI-agent rules.</b> robots.txt names an AI bot or crawler (allow or disallow), or blocks all bots (<code>User-agent: *</code> with <code>Disallow: /</code>). A partial Disallow for * (for example /cart) does not count.</li>
               <li><b>Refused.</b> An HTTP 403 or 429 response, or a bot-challenge or CAPTCHA page, on any checked file. Cause not established. A challenge page is protection, not a published robots.txt rule.</li>
               <li><b>Errors.</b> Timeouts and network errors count as errors, not refusals. They are included in the 83 and excluded from the 24.</li>
               <li><b>Not refused.</b> The checked files and homepage loaded normally.</li>
@@ -543,7 +543,7 @@
           </details>
           <details class="disc">
             <summary>Disclaimer</summary>
-            <p>Independent, non-commercial research. Not affiliated with any company studied or any current or former employer of the author. No logins, CAPTCHAs, rate limits or refusals bypassed. robots.txt is a voluntary standard (RFC 9309), not a contract. Not legal advice. Brand names identify sites only. Site names are never shown in Index results.</p>
+            <p>Independent, non-commercial research. Not affiliated with any company studied or any current or former employer of the author. No logins, CAPTCHAs, rate limits or refusals bypassed. robots.txt is a voluntary standard (RFC 9309), not a contract. Not legal advice. Site names are never shown in Index results.</p>
           </details>
         </div>
       </section>
@@ -551,7 +551,7 @@
       <section class="section" id="data" aria-labelledby="data-title">
         <h2 class="sec-title" id="data-title">Data</h2>
         <div class="prose">
-          <p>As of Nov 23, 2026: 73 of 83 sites (88%) had no published AI-agent rules. 10 of 83 had some published rule (6 named agents allowed, 2 disallow training crawlers only, 2 disallow agents or *). 11 sites had an llms.txt; 3 had a UCP signal.</p>
+          <p>As of Nov 23, 2026: 73 of 83 sites (88%) had no AI-agent rules. 10 of 83 had some rule (6 named agents allowed, 2 disallow training crawlers only, 2 disallow agents or *). 11 sites had an llms.txt; 3 had a UCP signal.</p>
           <details class="disc">
             <summary>Category table</summary>
             <p>Categories with fewer than 5 refusals are not shown as a comparison. Site names are never shown.</p>
@@ -568,31 +568,31 @@
             <p class="src">Source: NRF Top 100 Retailers 2026 · n=83 · Nov 23, 2026. Auto, fuel &amp; convenience is a small sample; directional only.</p>
           </details>
           <details class="disc">
-            <summary>What changed, Nov 23 vs Nov 16</summary>
-            <p>Category-level only. Site names are never shown.</p>
+            <summary>Week-over-week moves, Nov 23 vs Nov 16 (not a trend)</summary>
+            <p>Fetch errors rose from 5 to 14, so part of any drop may be failed fetches, not policy changes. Treat these as noise, not a trend.</p>
             <ul>
-              <li>Retail overall: share with no published AI-agent rules moved from 83% to 88%.</li>
-              <li>Retail overall: refusal rate moved from 35% to 29%. Fetch errors moved from 5 to 14.</li>
+              <li>Retail overall: share with no AI-agent rules moved from 83% to 88% (errors rose; not a trend).</li>
+              <li>Retail overall: refused moved from 35% to 29% of sites, while errors rose from 5 to 14; part of the drop may be failed fetches.</li>
               <li>Apparel &amp; department and home &amp; hardware dropped below the 5-refusal display threshold.</li>
               <li>Home &amp; hardware: no published rules 9→12 of 13 (small sample, directional only).</li>
-              <li>Retail agent signals: llms.txt moved 15→11 sites; UCP moved 5→3 sites.</li>
+              <li>Retail agent signals: llms.txt moved 15→11 sites; UCP moved 5→3 sites (errors rose; not a trend).</li>
               <li>Beyond retail: no-rules shares held at 89% (distributors) and moved from 67% to 69% (marketplaces); refusals moved 11→9 of 45 and 21→18 of 45.</li>
             </ul>
           </details>
           <details class="disc">
             <summary>Beyond retail</summary>
-            <p><b>89%</b> of the largest North American industrial distributors and <b>69%</b> of top marketplaces publish no AI-agent rules, compared with 88% of top retailers.</p>
-            <p>45 and 45 sites. Lists are the largest North American industrial distributors and the a16z Marketplace 100; same labeled-agent check, public pages only, respects robots.txt; checked Nov 23, 2026. Distributor refusal rate 20% (9 of 45). Marketplace refusal rate 40% (18 of 45).</p>
+            <p><b>45 of the a16z Marketplace 100</b> (69% with no AI-agent rules) and <b>45 of the Industrial Distribution 2026 Big 50</b> (89%), compared with 73 of 83 NRF retailers (88%). The lists were built differently and aren’t directly comparable.</p>
+            <p>Ranks 1–45 of each list; same labeled-agent check, public pages only, respects robots.txt; checked Nov 23, 2026. Distributor refusal rate 20% (9 of 45). Marketplace refusal rate 40% (18 of 45).</p>
           </details>
           <details class="disc">
-            <summary>Agent Shelf: 18.3% of cited links went to store pages (116 of 634)</summary>
-            <p>When an AI assistant with web search answered 20 headphone-shopping prompts (Nov 16–18, 2026; 58 of 60 calls), store pages got 18.3% of the cited links (116 of 634) and review and media sites got 57.6% (365 of 634). Stores are shown by type only; brands in aggregate only. The page calls no model.</p>
+            <summary>Agent Shelf: in one test, 18.3% of the links an AI assistant cited were third-party retailer pages (116 of 634)</summary>
+            <p>One AI assistant with web search (free-tier model, name withheld) answered 20 headphone-shopping prompts over 3 days (Nov 16–18, 2026; 58 of 60 calls). Third-party retailer pages got 18.3% of the cited links (116 of 634); the brand’s own site (16.4%) is excluded from that count. Review and media sites got 57.6% (365 of 634). Retailers are shown by type only; brands in aggregate only. The page calls no model.</p>
             <div class="table-wrap">
               <table class="data">
                 <thead><tr><th scope="col">Site type</th><th scope="col">Links</th><th scope="col">Share of 634</th></tr></thead>
                 <tbody>
                   <tr><td>Review / media</td><td class="num">365</td><td class="num">57.6%</td></tr>
-                  <tr><td>Brand’s own site</td><td class="num">104</td><td class="num">16.4%</td></tr>
+                  <tr><td>Brand’s own site (excluded from retailer pages)</td><td class="num">104</td><td class="num">16.4%</td></tr>
                   <tr><td>Electronics specialty</td><td class="num">55</td><td class="num">8.7%</td></tr>
                   <tr><td>Big-box / mass retailer</td><td class="num">33</td><td class="num">5.2%</td></tr>
                   <tr><td>Marketplace</td><td class="num">28</td><td class="num">4.4%</td></tr>
@@ -601,7 +601,7 @@
                 </tbody>
               </table>
             </div>
-            <p class="src">Source: 20 fixed headphone-shopping prompts, each sent once a day on Nov 16, 17 and 18, 2026 to a free-tier model with web search; 58 of 60 calls answered, 57 with cited links. Links counted once per answer. Dated observations, not quality, price or availability rankings. No store is named on this page.</p>
+            <p class="src">Source: 20 fixed headphone-shopping prompts, each sent once a day on Nov 16, 17 and 18, 2026 to one free-tier model with web search (name withheld); 58 of 60 calls answered, 57 with cited links. Links counted once per answer. Dated observations, not quality, price or availability rankings. No store is named on this page.</p>
           </details>
         </div>
       </section>
@@ -610,18 +610,17 @@
   <footer>
     <p>Agent Access Index. Independent, non-commercial research. Not legal advice.</p>
     <p>Numbers from the published Nov 23, 2026 snapshot. Next snapshot: December 2026.</p>
+    <p>The checker is separate from the Index and never adds your site to the data.</p>
   </footer>
 
   <div id="tips">
-    <div class="tip" role="tooltip" id="tip-refused">Refused: our labeled request got an HTTP 403 or 429 response, or a bot-challenge page. The cause is not established.</div>
+    <div class="tip" role="tooltip" id="tip-rules">AI-agent rules: a robots.txt entry that names an AI bot (like GPTBot) or blocks all bots. robots.txt is the public file where a site tells bots what they may visit.</div>
+    <div class="tip" role="tooltip" id="tip-refused">Refused = the site answered our labeled agent with HTTP 403 or 429 or a bot-check page. This may be generic bot protection or rate limiting, not a decision about AI.</div>
     <div class="tip" role="tooltip" id="tip-labeled">Labeled agent: a request that openly says it is an automated agent in its User-Agent, instead of posing as a browser.</div>
-    <div class="tip" role="tooltip" id="tip-errors">Errors are timeouts and network errors. They count in the 83 and are not counted as refusals.</div>
+    <div class="tip" role="tooltip" id="tip-errors">Errors are timeouts and network errors. They count in the 83 and are not counted as refusals. They rose from 5 to 14 in a week, so week-to-week moves are not a trend.</div>
     <div class="tip" role="tooltip" id="tip-seg-refused">24 refused · 29% of 83</div>
     <div class="tip" role="tooltip" id="tip-seg-rest">45 not refused · 54% of 83. The checked files and homepage loaded normally.</div>
     <div class="tip" role="tooltip" id="tip-seg-err">14 errors · 17% of 83. Counted in the 83, not as refusals.</div>
-    <div class="tip" role="tooltip" id="tip-step1">Publish a robots.txt that names the AI-agent groups you care about: training, search, and shopping/user.</div>
-    <div class="tip" role="tooltip" id="tip-step2">State an allow or disallow for each group, so the policy is visible without guessing.</div>
-    <div class="tip" role="tooltip" id="tip-step3">Recheck the public file. The next Index snapshot is in December 2026.</div>
   </div>
   <script src="site.js"></script>
 </body>
