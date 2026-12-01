@@ -164,6 +164,54 @@ assert.equal(isPrivateAddress("8.8.8.8"), false);
   assert.equal(last.httpStatus, 429);
 }
 
+
+// error codes the front end maps to plain copy
+{
+  _resetRateLimit();
+  const lk = async () => [{ address: "93.184.216.34", family: 4 }];
+  const bad = await handleCheck({ domain: "127.0.0.1", clientIp: "c1" });
+  assert.equal(bad.body.code, "invalid");
+  const blocked = await handleCheck({ domain: "example.com", clientIp: "c2", lookupFn: lk, fetchFn: async () => new Response("no", { status: 403 }) });
+  assert.equal(blocked.body.code, "blocked");
+  const priv = await handleCheck({ domain: "example.com", clientIp: "c3", lookupFn: async () => [{ address: "10.0.0.5", family: 4 }], fetchFn: async () => new Response("x") });
+  assert.equal(priv.body.code, "invalid");
+  const slow = await handleCheck({ domain: "example.com", clientIp: "c4", lookupFn: lk, timeoutMs: 30,
+    fetchFn: (u, o) => new Promise((_, rej) => o.signal.addEventListener("abort", () => rej(Object.assign(new Error("a"), { name: "AbortError" })))) });
+  assert.equal(slow.body.code, "timeout");
+  _resetRateLimit();
+  let rl;
+  for (let i = 0; i < 9; i++) rl = await handleCheck({ domain: "x", clientIp: "c5", now: 5_000 });
+  assert.equal(rl.body.code, "rate_limited");
+  _resetRateLimit();
+  const noPort = await handleCheck({ domain: "example.com:8080", clientIp: "c6" });
+  assert.equal(noPort.body.code, "invalid");
+}
+
+// handler: CORS allow-list and POST-only
+{
+  const { default: handler } = await import("../api/check.js");
+  const mk = (method, origin, body) => {
+    const headers = {};
+    const res = { statusCode: 200, setHeader(k, v) { headers[k.toLowerCase()] = v; }, end(b) { this.body = b; } };
+    const req = { method, headers: origin ? { origin } : {}, body, socket: { remoteAddress: "9.9.9.9" } };
+    return { req, res, headers };
+  };
+  _resetRateLimit();
+  let t = mk("OPTIONS", "https://aidvalor.github.io"); await handler(t.req, t.res);
+  assert.equal(t.res.statusCode, 204);
+  assert.equal(t.headers["access-control-allow-origin"], "https://aidvalor.github.io");
+  t = mk("OPTIONS", "http://localhost:4173"); await handler(t.req, t.res);
+  assert.equal(t.headers["access-control-allow-origin"], "http://localhost:4173");
+  t = mk("POST", "https://evil.example", { domain: "example.com" }); await handler(t.req, t.res);
+  assert.equal(t.res.statusCode, 403);
+  assert.equal(t.headers["access-control-allow-origin"], undefined);
+  t = mk("GET", "https://aidvalor.github.io"); await handler(t.req, t.res);
+  assert.equal(t.res.statusCode, 405);
+  t = mk("POST", "https://aidvalor.github.io", { domain: "127.0.0.1" }); await handler(t.req, t.res);
+  assert.equal(t.res.statusCode, 400);
+  assert.equal(JSON.parse(t.res.body).code, "invalid");
+}
+
 // groups lists stay as documented
 assert.deepEqual(GROUPS.training, ["GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Extended"]);
 assert.ok(parseRobots("User-agent: *\nDisallow: /\n").groups.length === 1);

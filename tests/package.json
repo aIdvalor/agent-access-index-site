@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node api-check.test.mjs && node redesign.e2e.mjs",
+    "test": "node api-check.test.mjs && node redesign.e2e.mjs && node checker-ui.e2e.mjs",
     "unit": "node api-check.test.mjs && node --test scorer.test.mjs",
     "e2e:self-check": "node self-check.e2e.mjs",
     "e2e:legacy": "node no-network.test.mjs"

@@ -1,31 +1,19 @@
-/* Count-up, method disclosure, and local /api/check client. No third-party requests. */
+/* Agent Access Index page script: method chip, tooltips, waffle reveal, robots.txt checker client.
+   The only network call is the checker POST to CHECK_ENDPOINT. No third-party requests. */
 (function () {
   "use strict";
 
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const anim = document.querySelector(".pct-anim");
-  if (!reduce && document.documentElement.classList.contains("will-count") && anim) {
-    let started = false;
-    const run = () => {
-      if (started) return;
-      started = true;
-      const start = performance.now();
-      const dur = 1000;
-      const tick = (now) => {
-        const t = Math.min(1, (now - start) / dur);
-        const eased = 1 - Math.pow(1 - t, 3);
-        anim.textContent = String(Math.round(88 * eased));
-        if (t < 1) requestAnimationFrame(tick);
-        else anim.textContent = "88";
-      };
-      anim.textContent = "0";
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(run);
-  }
+  /* Set to the deployed checker URL when it goes live (and add its origin to connect-src in the CSP meta tag).
+     "/api/check" works with scripts/dev-server.mjs. If unreachable, the page falls back to the manual self-check. */
+  const CHECK_ENDPOINT = "/api/check";
+  const CLIENT_TIMEOUT_MS = 15000;
 
-  const btn = document.getElementById("method-chip");
-  const panel = document.getElementById("method-panel");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = (id) => document.getElementById(id);
+
+  /* ---------- method chip ---------- */
+  const btn = $("method-chip");
+  const panel = $("method-panel");
   if (btn && panel) {
     btn.addEventListener("click", () => {
       const open = btn.getAttribute("aria-expanded") === "true";
@@ -35,6 +23,79 @@
     });
   }
 
+  /* ---------- waffle reveal (once, on scroll into view) ---------- */
+  const waffles = document.querySelectorAll(".waffle");
+  if (waffles.length) {
+    if (document.documentElement.classList.contains("js-anim") && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+        });
+      }, { threshold: 0.25 });
+      waffles.forEach((w) => io.observe(w));
+    } else {
+      waffles.forEach((w) => w.classList.add("in"));
+    }
+  }
+
+  /* ---------- tooltips: hover, keyboard focus, tap; Escape closes ---------- */
+  let current = null, locked = false, hideTimer = null;
+  const tipEl = (t) => $(t.getAttribute("data-tip"));
+  function place(trigger, tip) {
+    const r = trigger.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    tip.style.left = "0px"; tip.style.top = "0px";
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = r.left + r.width / 2 - tw / 2;
+    left = Math.max(12, Math.min(left, vw - tw - 12));
+    let top = r.bottom + 8;
+    if (top + th > window.innerHeight - 8 && r.top - th - 8 > 8) top = r.top - th - 8;
+    tip.style.left = Math.round(left) + "px";
+    tip.style.top = Math.round(top) + "px";
+  }
+  function show(trigger) {
+    clearTimeout(hideTimer);
+    if (current && current !== trigger) hide();
+    const tip = tipEl(trigger);
+    if (!tip) return;
+    current = trigger;
+    place(trigger, tip);
+    tip.classList.add("on");
+  }
+  function hide() {
+    clearTimeout(hideTimer);
+    if (!current) return;
+    const tip = tipEl(current);
+    if (tip) tip.classList.remove("on");
+    current = null; locked = false;
+  }
+  function hideSoon() { clearTimeout(hideTimer); hideTimer = setTimeout(() => { if (!locked) hide(); }, 120); }
+  document.querySelectorAll("[data-tip]").forEach((t) => {
+    t.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") show(t); });
+    t.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hideSoon(); });
+    t.addEventListener("focus", () => show(t));
+    t.addEventListener("blur", () => hide());
+    t.addEventListener("click", () => {
+      if (current === t && locked) { hide(); return; }
+      show(t); locked = true;
+    });
+    const tip = tipEl(t);
+    if (tip && !tip.__bound) {
+      tip.__bound = true;
+      tip.addEventListener("pointerenter", () => clearTimeout(hideTimer));
+      tip.addEventListener("pointerleave", () => hideSoon());
+    }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+  document.addEventListener("pointerdown", (e) => {
+    if (!current) return;
+    if (e.target.closest("[data-tip]") || e.target.closest(".tip")) return;
+    hide();
+  });
+  window.addEventListener("scroll", () => { if (current) place(current, tipEl(current)); }, { passive: true });
+  window.addEventListener("resize", () => hide());
+
+  /* ---------- checker ---------- */
   const ICO = {
     pass: '<svg class="st-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#3ef0c0"/><path d="M6 10.5 8.8 13.2 14.2 7.2" fill="none" stroke="#08080a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     partial: '<svg class="st-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1a9 9 0 0 1 0 18Z" fill="#ffc857"/><circle cx="10" cy="10" r="9" fill="none" stroke="#ffc857" stroke-width="2"/></svg>',
@@ -42,70 +103,146 @@
   };
   const LABEL = { pass: "Pass", partial: "Partial", none: "None" };
   const GROUP = { training: "Training", search: "Search", shopping: "Shopping / user" };
+  const NOTE = {
+    pass: "Every AI-agent group has a named, clear policy.",
+    partial: "Some AI-agent groups have a published rule. Others do not.",
+    none: "No AI-agent rules are published in this robots.txt."
+  };
+  const MANUAL = '<a href="test.html">manual self-check</a>';
 
-  const form = document.getElementById("check-form");
-  const live = document.getElementById("check-live");
-  const out = document.getElementById("result");
-  const submit = document.getElementById("check-btn");
+  const form = $("check-form");
+  const input = $("domain");
+  const live = $("check-live");
+  const out = $("result");
+  const submit = $("check-btn");
+  const EMPTY_MSG = "Type a domain like example.com and press Enter. A full web address works too.";
 
-  function setLive(msg) { if (live) live.textContent = msg || ""; }
+  /* Accept a bare domain or a pasted URL: strip scheme, credentials, www., port, path, query. */
+  function normalizeDomain(raw) {
+    let s = String(raw || "").trim().toLowerCase();
+    if (!s) return { error: "empty" };
+    s = s.replace(/^[a-z][a-z0-9+.-]*:\/\//, "");
+    s = s.split(/[\/?#]/)[0];
+    s = s.replace(/^[^@]*@/, "").replace(/:\d*$/, "").replace(/\.$/, "").replace(/^www\./, "");
+    if (!s || s.length > 253 || /\s/.test(s)) return { error: "invalid" };
+    if (!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(s)) return { error: "invalid" };
+    if (/^\d+$/.test(s.split(".").pop())) return { error: "invalid" };
+    return { host: s };
+  }
+
+  function setMsg(state, html) {
+    live.setAttribute("data-state", state);
+    live.innerHTML = html;
+    if (input) {
+      if (state === "invalid") input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+    }
+  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   function render(data) {
-    if (!out) return;
     out.hidden = false;
-    document.getElementById("result-label").textContent = "Result";
-    document.getElementById("result-domain").textContent = data.domain || "";
-    const overall = data.overall || "none";
-    document.getElementById("result-overall").innerHTML = ICO[overall] + " " + LABEL[overall];
-    const dl = document.getElementById("result-groups");
+    $("result-label").textContent = "Result";
+    $("result-domain").textContent = data.domain || "";
+    const overall = LABEL[data.overall] ? data.overall : "none";
+    const ov = $("result-overall");
+    ov.innerHTML = ICO[overall] + " " + LABEL[overall];
+    ov.classList.remove("pulse");
+    void ov.offsetWidth;
+    if (!reduce) ov.classList.add("pulse");
+    $("result-note").textContent = data.missing
+      ? "No robots.txt was found on this site, so no AI-agent rules are published. You can add one at the site root."
+      : NOTE[overall];
+    const dl = $("result-groups");
     dl.innerHTML = "";
     for (const key of ["training", "search", "shopping"]) {
       const g = (data.groups && data.groups[key]) || { status: "none", detail: "" };
+      const st = LABEL[g.status] ? g.status : "none";
       const row = document.createElement("div");
       row.className = "group";
-      row.innerHTML = "<dt>" + ICO[g.status] + " " + GROUP[key] + "</dt><dd>" + LABEL[g.status] + "</dd>" +
-        (g.detail ? "<dd class=\"detail\"></dd>" : "");
+      row.innerHTML = "<dt>" + ICO[st] + " " + GROUP[key] + "</dt><dd>" + LABEL[st] + "</dd>" + (g.detail ? '<dd class="detail"></dd>' : "");
       if (g.detail) row.querySelector(".detail").textContent = g.detail;
       dl.appendChild(row);
     }
-    const set = document.getElementById("result-set");
-    const fix = document.getElementById("result-fix");
-    if (overall === "pass") {
-      set.hidden = false;
-      fix.hidden = true;
-      fix.open = false;
-    } else {
-      set.hidden = true;
-      fix.hidden = false;
-      fix.open = true;
+    const set = $("result-set"), fix = $("result-fix");
+    if (overall === "pass") { set.hidden = false; fix.hidden = true; fix.open = false; }
+    else { set.hidden = true; fix.hidden = false; fix.open = true; }
+    out.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+    out.focus({ preventScroll: true });
+  }
+
+  function failMessage(code, host) {
+    const d = "<b>" + esc(host) + "</b>";
+    switch (code) {
+      case "timeout": return ["timeout", d + " took too long to answer, so we could not read its robots.txt. This is not a verdict on the site. Try again, or use the " + MANUAL + "."];
+      case "blocked": return ["blocked", d + " did not let our checker read its robots.txt. Some sites block automated requests. This is not a verdict on the site. Paste the file into the " + MANUAL + " instead."];
+      case "rate_limited": return ["rate", "That is a lot of checks in a short time. Please wait a minute and try again."];
+      case "invalid": return ["invalid", "That does not look like a public website domain. Try something like example.com."];
+      case "unreachable": return ["unreachable", "We could not reach " + d + ". Check the spelling or try again later. You can also use the " + MANUAL + "."];
+      default: return ["unavailable", "Live check unavailable right now. Try the " + MANUAL + ". It runs in your browser."];
     }
   }
 
-  if (form) {
+  function reset() {
+    out.hidden = true;
+    setMsg("empty", EMPTY_MSG);
+    if (input) { input.value = ""; input.focus(); }
+  }
+
+  if (form && input) {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const domain = (document.getElementById("domain") || {}).value || "";
-      if (submit) submit.disabled = true;
+      const n = normalizeDomain(input.value);
+      if (n.error === "empty") { out.hidden = true; setMsg("invalid", "Enter a domain to check, like example.com."); input.focus(); return; }
+      if (n.error) { out.hidden = true; setMsg("invalid", "That does not look like a domain. Try something like example.com."); input.focus(); return; }
+      input.value = n.host;
+      submit.disabled = true;
       out.hidden = true;
-      setLive("Checking robots.txt…");
+      setMsg("loading", "Reading the public robots.txt for <b>" + esc(n.host) + "</b>. This usually takes a few seconds.");
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), CLIENT_TIMEOUT_MS);
       try {
-        const res = await fetch("/api/check", {
+        const res = await fetch(CHECK_ENDPOINT, {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ domain })
+          body: JSON.stringify({ domain: n.host }),
+          signal: ac.signal
         });
         const data = await res.json().catch(() => null);
-        if (!data || !data.ok) {
-          setLive((data && data.error) || "Could not check that domain.");
-          return;
+        if (data && data.ok) {
+          setMsg("done", "Check complete for <b>" + esc(data.domain) + "</b>: " + LABEL[data.overall] + ".");
+          render(data);
+        } else if (data && data.code) {
+          const [state, html] = failMessage(data.code, n.host);
+          setMsg(state, html);
+        } else {
+          const [state, html] = failMessage("unavailable", n.host);
+          setMsg(state, html);
         }
-        render(data);
-        setLive("Check complete for " + data.domain + ": " + LABEL[data.overall] + ".");
       } catch (err) {
-        setLive("Could not reach the checker. If you are on the static preview, use the example result or the manual self-check.");
+        const [state, html] = failMessage("unavailable", n.host);
+        setMsg(state, html);
       } finally {
-        if (submit) submit.disabled = false;
+        clearTimeout(timer);
+        submit.disabled = false;
       }
+    });
+    input.addEventListener("input", () => {
+      if (live.getAttribute("data-state") === "invalid") setMsg("empty", EMPTY_MSG);
+    });
+  }
+  const again = $("check-again");
+  if (again) again.addEventListener("click", reset);
+
+  /* Hero CTA: jump to the checker and focus the input. */
+  const cta = $("hero-cta");
+  if (cta && input) {
+    cta.addEventListener("click", (e) => {
+      e.preventDefault();
+      const sec = $("check");
+      sec.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      input.focus({ preventScroll: true });
+      history.replaceState(null, "", "#check");
     });
   }
 })();

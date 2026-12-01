@@ -21,9 +21,9 @@
 <script>
 (function () {
   try {
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      document.documentElement.classList.add("will-count");
-    }
+    var d = document.documentElement;
+    d.classList.add("js");
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) d.classList.add("js-anim");
   } catch (e) {}
 })();
 </script>
@@ -40,240 +40,261 @@
     --safe: 20px;
     --max: 1080px;
     --top: 64px;
+    --u: min(1.4px, calc((100vw - 100px) / 234));
+    --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   }
   * { box-sizing: border-box; }
   html { background: var(--bg); scroll-behavior: smooth; scroll-padding-top: calc(var(--top) + 12px); overflow-x: hidden; }
-  img, svg, table, .waffle, .card, .hero-inner { max-width: 100%; }
+  img, svg, table, .card, .hero-inner { max-width: 100%; }
   .bar-inner, nav[aria-label="Page"], .form, .group, .overall { min-width: 0; }
   .lede, .finding-title, .check-head, .sec-title, .wordmark { overflow-wrap: anywhere; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--fg);
+    margin: 0; background: var(--bg); color: var(--fg);
     font: 400 18px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   }
   a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-  .wordmark, nav a, .cta { text-decoration: none; }
+  .wordmark, nav a, .cta, .scroll-cue { text-decoration: none; }
   a:hover { text-decoration: underline; text-underline-offset: 3px; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .skip {
-    position: absolute; left: 16px; top: 8px;
-    background: var(--accent); color: #08080a;
-    font-weight: 600; font-size: 16px;
-    padding: 10px 14px; border-radius: 8px;
-    transform: translateY(-200%);
-    z-index: 100;
+    position: absolute; left: 16px; top: 8px; background: var(--accent); color: #08080a;
+    font-weight: 600; font-size: 16px; padding: 10px 14px; border-radius: 8px;
+    transform: translateY(-200%); z-index: 100;
   }
   .skip:focus { transform: none; }
   .sr { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0); }
 
-  .bar {
-    position: sticky; top: 0; z-index: 20;
-    background: #08080a;
-    border-bottom: 1px solid var(--line);
-  }
+  .bar { position: sticky; top: 0; z-index: 20; background: #08080a; border-bottom: 1px solid var(--line); }
   .bar-inner {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 12px 20px; flex-wrap: wrap;
-    max-width: var(--max); margin: 0 auto;
-    padding: 10px var(--safe);
-    min-height: var(--top);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px 20px;
+    max-width: var(--max); margin: 0 auto; padding: 10px var(--safe); min-height: var(--top);
   }
-  .wordmark { font-weight: 600; font-size: 16px; letter-spacing: 0.01em; color: var(--fg); text-decoration: none; }
+  .wordmark { font-weight: 600; font-size: 16px; letter-spacing: 0.01em; color: var(--fg); }
   .wordmark:hover { text-decoration: none; color: var(--fg); }
-  nav[aria-label="Page"] { display: flex; flex-wrap: wrap; gap: 4px 4px; }
+  nav[aria-label="Page"] { display: flex; gap: 4px; }
   nav[aria-label="Page"] a {
-    color: var(--fg);
-    font-size: 14px; font-weight: 500;
-    padding: 8px 10px; min-height: 44px;
-    display: inline-flex; align-items: center;
-    border-radius: 8px;
+    color: var(--fg); font-size: 15px; font-weight: 500; padding: 8px 12px; min-height: 44px;
+    display: inline-flex; align-items: center; border-radius: 8px; white-space: nowrap;
   }
   nav[aria-label="Page"] a:hover { background: #1c1c1e; text-decoration: none; }
 
   .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--safe); }
   .hero {
-    position: relative;
-    min-height: calc(100svh - var(--top));
-    display: flex; flex-direction: column; justify-content: center;
-    padding: 48px 0 72px;
-    overflow: hidden;
+    position: relative; min-height: calc(100svh - var(--top));
+    display: flex; flex-direction: column; justify-content: center; padding: 48px 0 88px; overflow: hidden;
   }
   .glow {
-    position: absolute; left: 50%; top: 42%;
-    width: 72vmin; height: 72vmin;
-    transform: translate(-50%, -55%);
+    position: absolute; left: 50%; top: 42%; width: 72vmin; height: 72vmin; transform: translate(-50%, -55%);
     background: radial-gradient(circle, rgba(62,240,192,0.16) 0%, rgba(62,240,192,0.04) 36%, transparent 68%);
     pointer-events: none;
   }
   .hero-inner { position: relative; }
   .pct {
-    margin: 0;
-    font-size: clamp(5.5rem, 22vw, 12rem);
-    font-weight: 600; letter-spacing: -0.07em; line-height: 0.85;
-    color: var(--accent);
-    font-variant-numeric: tabular-nums;
+    margin: 0; font-size: clamp(5.5rem, 22vw, 12rem); font-weight: 600; letter-spacing: -0.07em; line-height: 0.85;
+    color: var(--accent); font-variant-numeric: tabular-nums; transform-origin: left bottom;
   }
-  .will-count .pct-final { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .pct-anim { display: none; }
-  .will-count .pct-anim { display: inline; }
+  .js-anim .pct { animation: settle 0.9s var(--spring) 1 both; }
+  @keyframes settle { from { transform: scale(0.94) translateY(8px); } to { transform: none; } }
   .lede {
-    margin: 24px 0 0;
-    max-width: 18em;
-    font-size: clamp(1.25rem, 2.4vw, 2rem);
+    margin: 24px 0 0; max-width: 18em; font-size: clamp(1.25rem, 2.4vw, 2rem);
     font-weight: 500; letter-spacing: -0.03em; line-height: 1.2;
   }
-  .chip-row { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .chip-row { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
   .method-btn {
-    font: inherit; font-size: 15px; font-weight: 500;
-    color: var(--fg); background: var(--card);
-    border: 1px solid var(--line); border-radius: 999px;
-    padding: 10px 16px; min-height: 44px;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    font: inherit; font-size: 16px; font-weight: 500; color: var(--fg); background: var(--card);
+    border: 1px solid var(--line); border-radius: 22px; padding: 8px 16px; min-height: 44px; max-width: 100%;
+    cursor: pointer; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-start;
+    gap: 0 8px; text-align: left; transition: border-color 0.15s;
   }
+  .method-btn:hover { border-color: var(--accent); }
+  .chip-seg { white-space: nowrap; }
+  .chip-link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+  .method-btn:hover .chip-link { text-decoration-thickness: 2.5px; }
   .method-btn[aria-expanded="true"] { border-color: var(--accent); }
-  .next { font-size: 15px; color: var(--muted); }
+  .next { margin: 0; font-size: 16px; color: var(--muted); }
   .method-panel {
-    margin-top: 14px; max-width: 42rem;
-    background: var(--card); border: 1px solid var(--line);
-    border-radius: 16px; padding: 18px 20px;
-    color: var(--muted);
+    margin-top: 14px; max-width: 42rem; background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 18px 20px; color: var(--muted); font-size: 16px;
   }
   .method-panel[hidden] { display: none; }
   .method-panel p { margin: 0 0 10px; }
   .method-panel p:last-child { margin-bottom: 0; }
   .cta {
-    display: inline-flex; align-items: center; justify-content: center;
-    margin-top: 32px; min-height: 48px;
-    background: var(--accent); color: #08080a;
-    font-weight: 600; font-size: 18px; letter-spacing: -0.02em;
-    padding: 14px 22px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center; margin-top: 32px; min-height: 48px;
+    background: var(--accent); color: #08080a; font-weight: 600; font-size: 18px; letter-spacing: -0.02em;
+    padding: 14px 22px; border-radius: 999px; transition: transform 0.15s var(--spring), filter 0.15s;
   }
-  .cta:hover { text-decoration: none; filter: brightness(1.06); }
+  .cta:hover { text-decoration: none; filter: brightness(1.06); transform: translateY(-1px); }
+  .scroll-cue {
+    position: absolute; left: 50%; bottom: 20px; width: 44px; height: 44px; margin-left: -22px;
+    display: flex; align-items: center; justify-content: center; color: var(--muted); border-radius: 50%;
+  }
+  .scroll-cue svg { width: 26px; height: 26px; }
+  .js-anim .scroll-cue svg { animation: bob 2.2s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
 
-  .defs { display: grid; gap: 14px; margin: 0 0 56px; max-width: 46rem; }
+  .defs { display: grid; gap: 14px; margin: 0 0 40px; max-width: 46rem; }
   .defs p { margin: 0; font-size: 16px; color: var(--muted); }
   .defs p b { color: var(--fg); font-weight: 600; }
-
-  .why {
-    background: var(--card); border: 1px solid var(--line);
-    border-radius: 20px; padding: 22px 24px; margin: 0 0 64px; max-width: 46rem;
-  }
-  .why .kicker { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+  .why { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 22px 24px; margin: 0 0 40px; max-width: 46rem; }
+  .why .kicker { font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
   .why p { margin: 0; }
-  .why .note { margin-top: 10px; font-size: 15px; color: var(--muted); }
+  .why .note { margin-top: 10px; font-size: 16px; color: var(--muted); }
 
-  .section { padding: 56px 0 24px; scroll-margin-top: calc(var(--top) + 20px); }
-  .card {
-    background: var(--card); border: 1px solid var(--line);
-    border-radius: 24px; padding: 36px 40px 32px;
-  }
+  .section { padding: 40px 0 16px; scroll-margin-top: calc(var(--top) + 20px); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 36px 40px 32px; }
   .finding-title, .check-head, .sec-title {
-    margin: 0 0 20px;
-    font-size: clamp(1.5rem, 3vw, 2.2rem);
-    font-weight: 600; letter-spacing: -0.04em; line-height: 1.15;
+    margin: 0 0 20px; font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1.15;
   }
-  .chart-row { display: flex; flex-wrap: wrap; gap: 32px 48px; align-items: flex-start; }
-  .waffle { display: block; width: min(100%, 340px); height: auto; }
-  .waffle-err { width: min(100%, 210px); }
+  .chart-row { display: flex; flex-wrap: wrap; gap: 28px 48px; align-items: flex-start; }
+  .waffle { display: block; width: calc(234 * var(--u)); height: auto; overflow: visible; }
+  .waffle-err { width: calc(162 * var(--u)); }
+  .seg { cursor: help; outline-offset: 4px; }
+  .seg:focus-visible { outline: 2px solid var(--accent); }
+  .seg:hover .c, .seg:focus-visible .c { filter: brightness(1.15); }
   .legend { margin: 12px 0 0; font-size: 16px; color: var(--fg); }
   .legend b { font-weight: 600; }
-  .sw {
-    display: inline-block; width: 12px; height: 12px; border-radius: 3px;
-    margin-right: 6px; vertical-align: -1px;
-  }
-  .sw-refused { background: var(--accent); }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .sw-refused { background: #f5f5f7; }
   .sw-rest { background: transparent; border: 1.75px solid #a1a1a6; }
-  .sw-err {
-    background: transparent; border: 1.75px solid var(--partial);
-    box-shadow: inset -6px 6px 0 -5.5px var(--partial);
+  .sw-err { background: transparent; border: 1.75px solid var(--partial); box-shadow: inset -6px 6px 0 -5.5px var(--partial); }
+  .src { margin: 24px 0 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 16px; }
+  .clarify { margin: 20px 0 0; font-size: 16px; color: var(--muted); }
+
+  /* waffle stagger: final state by default; animated only when JS + motion allowed */
+  .js-anim .waffle .c { opacity: 0; transform: scale(0.5); transform-box: fill-box; transform-origin: center; }
+  .js-anim .waffle.in .c { opacity: 1; transform: none; transition: opacity 0.3s ease, transform 0.5s var(--spring); transition-delay: calc(var(--i) * 11ms); }
+
+  /* tooltips */
+  .term {
+    font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: help;
+    text-decoration: underline dotted var(--accent); text-decoration-thickness: 2px; text-underline-offset: 5px;
   }
-  .note { margin: 8px 0 0; font-size: 16px; color: var(--muted); max-width: 20rem; }
-  .src { margin: 28px 0 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 16px; }
-  .clarify { margin: 16px 0 0; font-size: 16px; color: var(--muted); }
+  .term:hover { color: var(--accent); }
+  .info {
+    display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
+    margin: -10px 0; padding: 0; background: none; border: 0; color: var(--muted); cursor: help; vertical-align: middle;
+    border-radius: 50%;
+  }
+  .info-dot svg { width: 22px; height: 22px; display: block; }
+  .info:hover { color: var(--accent); }
+  #tips { position: static; }
+  .tip {
+    position: fixed; left: 0; top: 0; z-index: 60; max-width: min(320px, calc(100vw - 24px));
+    background: #1d1d21; color: var(--fg); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 14px; font-size: 16px; line-height: 1.4; box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+    opacity: 0; visibility: hidden; transition: opacity 0.15s ease, visibility 0s linear 0.15s;
+  }
+  .tip.on { opacity: 1; visibility: visible; transition: opacity 0.15s ease; }
+  @media (prefers-reduced-motion: reduce) { .tip, .tip.on { transition: none; } }
 
   details.disc { margin-top: 20px; }
   details.disc > summary {
-    cursor: pointer; font-weight: 600; font-size: 16px;
-    padding: 10px 0; min-height: 44px; display: flex; align-items: center;
-    list-style: none;
+    cursor: pointer; font-weight: 600; font-size: 16px; padding: 10px 0; min-height: 44px;
+    display: flex; align-items: center; list-style: none;
   }
   details.disc > summary::-webkit-details-marker { display: none; }
-  details.disc > summary::before { content: "▸"; margin-right: 0.4em; color: var(--accent); }
+  details.disc > summary::before { content: "▸"; margin-right: 0.5em; color: var(--accent); }
   details.disc[open] > summary::before { content: "▾"; }
   .table-wrap { overflow-x: auto; }
   table.data { width: 100%; border-collapse: collapse; font-size: 16px; margin-top: 8px; }
   table.data th, table.data td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  table.data th { font-size: 14px; font-weight: 600; color: var(--muted); }
+  table.data th { font-size: 15px; font-weight: 600; color: var(--muted); }
   table.data td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-  .actions { display: grid; gap: 8px; margin: 20px 0 0; padding: 0; }
-  .actions li { margin-left: 1.2em; }
+  .strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .step {
+    display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 20px; padding: 18px 8px 18px 18px; min-width: 0;
+  }
+  .step-ico { flex: none; width: 48px; height: 48px; border-radius: 14px; background: rgba(62,240,192,0.12); color: var(--accent); display: flex; align-items: center; justify-content: center; }
+  .step-ico svg { width: 28px; height: 28px; }
+  .step-body { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .step-n { font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .step-t { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
 
-  .check-sub { margin: 0 0 22px; color: var(--muted); }
+  .check-sub { margin: 0 0 22px; color: var(--muted); font-size: 16px; max-width: 46rem; }
   .form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 8px; }
   .field { flex: 1; min-width: min(100%, 240px); display: grid; gap: 6px; }
   .field label { font-size: 16px; font-weight: 500; }
   .field input {
-    width: 100%; background: #0c0c0e; color: var(--fg);
-    border: 1px solid var(--line); border-radius: 14px;
+    width: 100%; background: #0c0c0e; color: var(--fg); border: 1px solid var(--line); border-radius: 14px;
     padding: 14px 16px; font: inherit; font-size: 18px; min-height: 48px;
   }
   .field input:focus { outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
+  .field input[aria-invalid="true"] { border-color: var(--none); }
   .form button[type="submit"] {
-    background: var(--accent); color: #08080a; border: 0;
-    border-radius: 14px; padding: 14px 22px; min-height: 48px;
-    font: inherit; font-weight: 600; cursor: pointer;
+    background: var(--accent); color: #08080a; border: 0; border-radius: 14px; padding: 14px 26px; min-height: 48px;
+    font: inherit; font-weight: 600; cursor: pointer; transition: transform 0.15s var(--spring);
   }
-  .form button[type="submit"]:disabled { opacity: 0.7; cursor: wait; }
-  .live { margin: 12px 0 0; font-size: 16px; color: var(--muted); min-height: 1.5em; }
+  .form button[type="submit"]:hover { transform: translateY(-1px); }
+  .form button[type="submit"]:disabled { opacity: 0.7; cursor: wait; transform: none; }
+  .live { margin: 12px 0 0; font-size: 16px; color: var(--muted); min-height: 1.5em; max-width: 46rem; }
+  .live[data-state="invalid"] { color: var(--none); }
+  .live[data-state="loading"]::before {
+    content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px;
+    border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .live[data-state="loading"]::before { animation: none; } }
+  .live a { color: var(--accent); }
   .result { margin-top: 20px; }
   .result[hidden] { display: none; }
-  .example-label {
-    display: inline-block; font-size: 13px; font-weight: 600;
-    letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px;
-  }
-  .domain { margin: 0 0 4px; font-size: 16px; color: var(--muted); }
-  .overall { margin: 0 0 20px; font-size: 2rem; font-weight: 600; letter-spacing: -0.04em; display: flex; align-items: center; gap: 10px; }
+  .result:focus { outline: none; }
+  .example-label { display: inline-block; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+  .domain { margin: 0 0 4px; font-size: 16px; color: var(--muted); overflow-wrap: anywhere; }
+  .overall { margin: 0 0 8px; font-size: 2rem; font-weight: 600; letter-spacing: -0.04em; display: flex; align-items: center; gap: 10px; }
+  .overall.pulse { animation: pulse 0.5s var(--spring) 1; }
+  @keyframes pulse { 0% { transform: scale(1); } 40% { transform: scale(1.05); } 100% { transform: scale(1); } }
+  .overall { transform-origin: left center; }
+  @media (prefers-reduced-motion: reduce) { .overall.pulse { animation: none; } }
+  .verdict-note { margin: 0 0 18px; color: var(--muted); font-size: 16px; }
+  .verdict-note:empty { display: none; }
   .st-ico { width: 28px; height: 28px; flex: none; }
   .groups { margin: 0; border-top: 1px solid var(--line); }
-  .group {
-    display: grid; grid-template-columns: 1fr auto; gap: 8px 16px;
-    padding: 14px 0; border-bottom: 1px solid var(--line);
-  }
+  .group { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
   .group dt { margin: 0; font-weight: 500; display: flex; align-items: center; gap: 8px; }
   .group dd { margin: 0; font-weight: 600; }
   .group .detail { grid-column: 1 / -1; font-weight: 400; font-size: 16px; color: var(--muted); }
   .set { margin: 18px 0 0; font-size: 18px; }
+  .again {
+    margin-top: 18px; min-height: 48px; padding: 12px 22px; font: inherit; font-weight: 600; font-size: 16px; cursor: pointer;
+    background: transparent; color: var(--fg); border: 1px solid var(--line); border-radius: 14px;
+  }
+  .again:hover { border-color: var(--accent); color: var(--accent); }
   .fix-fallback { margin-top: 16px; font-size: 16px; color: var(--muted); }
 
   .prose { max-width: 46rem; }
   .prose p, .prose li { color: var(--fg); }
   .prose ul { padding-left: 1.2em; }
-  footer {
-    padding: 32px var(--safe) 56px;
-    max-width: var(--max); margin: 0 auto;
-    color: var(--muted); font-size: 15px;
-  }
+  footer { padding: 32px var(--safe) 56px; max-width: var(--max); margin: 0 auto; color: var(--muted); font-size: 16px; }
   footer p { margin: 0 0 8px; }
 
   @media (max-width: 720px) {
-    :root { --safe: 16px; --top: 136px; }
+    :root { --safe: 16px; --top: 56px; }
     body { font-size: 17px; }
     .card { padding: 24px 20px 20px; border-radius: 20px; }
-    .hero { padding: 28px 0 72px; min-height: calc(100svh - var(--top)); }
+    .hero { padding: 28px 0 40px; min-height: calc(100svh - var(--top)); }
+    .scroll-cue { display: none; }
     .form button[type="submit"] { width: 100%; }
-    .bar-inner { padding: 8px var(--safe); }
-    nav[aria-label="Page"] a { padding: 8px 8px; }
+    .field { flex-basis: 100%; }
+    .wordmark { display: none; }
+    .bar-inner { padding: 6px var(--safe); min-height: var(--top); }
+    nav[aria-label="Page"] { width: 100%; justify-content: space-between; gap: 0; }
+    nav[aria-label="Page"] a { padding: 8px 10px; }
+    .nav-long { display: none; }
+    .strip { grid-template-columns: 1fr; }
+    .method-btn { gap: 0 8px; }
+    .cta { width: 100%; }
   }
   @media (max-width: 360px) {
-    :root { --safe: 16px; }
     .pct { font-size: 4.6rem; }
-    nav[aria-label="Page"] a { font-size: 13px; padding: 8px 6px; }
+    nav[aria-label="Page"] a { padding: 8px 6px; }
   }
+  @media (max-width: 420px) { .chip-dot { display: none; } }
+
 </style>
 </head>
 <body>
@@ -283,7 +304,7 @@
       <a class="wordmark" href="#main">Agent Access Index</a>
       <nav aria-label="Page">
         <a href="#finding">Finding</a>
-        <a href="#check">Check your site</a>
+        <a href="#check">Check<span class="nav-long">&nbsp;your site</span></a>
         <a href="#method">Method</a>
         <a href="#data">Data</a>
       </nav>
@@ -295,28 +316,26 @@
       <section class="hero" aria-labelledby="hero-stat">
         <div class="glow" aria-hidden="true"></div>
         <div class="hero-inner">
-          <p class="pct" id="hero-stat" aria-label="88 percent">
-            <span class="pct-final">88</span><span class="pct-anim" aria-hidden="true">88</span>%
-          </p>
+          <p class="pct" id="hero-stat" aria-label="88 percent"><span class="pct-final">88</span>%</p>
           <p class="lede">73 of 83 NRF Top 100 retailers published no AI-agent rules</p>
           <div class="chip-row">
             <button class="method-btn" type="button" id="method-chip" aria-expanded="false" aria-controls="method-panel" aria-label="Snapshot Nov 23, 2026 · 83 retailers · method: how this was measured">
-              Snapshot Nov 23, 2026 · 83 retailers · method
+              <span class="chip-seg">Snapshot Nov 23, 2026</span><span class="chip-dot" aria-hidden="true">·</span><span class="chip-seg">83 retailers</span><span class="chip-dot" aria-hidden="true">·</span><span class="chip-seg chip-link">method</span>
             </button>
-            <p class="next">Next snapshot: Dec 2, 2026</p>
+            <p class="next">Next snapshot: December 2026</p>
           </div>
           <div class="method-panel" id="method-panel" hidden>
-            <p>Sites are the NRF Top 100 Retailers 2026, grouped by primary category; niches under 10 merged; one company excluded. A logged-out check of public policy files (robots.txt, llms.txt, /.well-known) and the homepage. n=83, 5 dates, Oct 31 to Nov 23, 2026. Headline figures are the Nov 23, 2026 snapshot. Dated observations, not statements of intent.</p>
+            <p>Sites are the NRF Top 100 Retailers 2026, grouped by primary category; categories with fewer than 10 retailers merged; one company excluded. A logged-out check of public policy files (robots.txt, llms.txt, /.well-known) and the homepage. n=83, 5 dates, Oct 31 to Nov 23, 2026. Headline figures are the Nov 23, 2026 snapshot. Dated observations, not statements of intent.</p>
             <p><a href="#method">Full method</a></p>
           </div>
-          <a class="cta" href="#check">How does your site fare?</a>
+          <a class="cta" id="hero-cta" href="#check">How does your site fare?</a>
         </div>
+        <a class="scroll-cue" href="#finding" aria-label="Scroll to the finding"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </section>
 
       <div class="defs">
         <p><b>No AI-agent rules</b> means robots.txt does not name AI agents or crawlers (allow or disallow), and has no Disallow group for *.</p>
         <p><b>Why 83 of 100.</b> 83 of the NRF Top 100 were covered. The rest were not covered, including one company excluded over a potential conflict of interest.</p>
-        <p><b>29% of 83, or 35% of 69.</b> 24 of 83 sites refused a labeled agent (29%). Of the 69 that responded, 24 refused (35%). The 14 errors are included in the 83 and are not counted as refusals.</p>
       </div>
 
       <aside class="why" aria-labelledby="why-title">
@@ -327,121 +346,111 @@
 
       <section class="section" id="finding" aria-labelledby="finding-title">
         <article class="card">
-          <h2 class="finding-title" id="finding-title">29% refused a labeled agent (24 of 83)</h2>
+          <h2 class="finding-title" id="finding-title">29% <button type="button" class="term" data-tip="tip-refused" aria-describedby="tip-refused">refused</button> a <button type="button" class="term" data-tip="tip-labeled" aria-describedby="tip-labeled">labeled agent</button> (24 of 83)</h2>
           <div class="chart-row">
             <div>
-              <svg class="waffle" viewBox="0 0 234 162" role="img" aria-label="24 of 83 sites refused, shown as solid squares. 45 of 83 were not refused, shown as hollow squares. 14 errors are in a separate hatched group.">
-              <rect x="0" y="0" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="24" y="0" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="48" y="0" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="72" y="0" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="96" y="0" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="120" y="0" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="144" y="0" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="168" y="0" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="192" y="0" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="216" y="0" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="0" y="24" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="24" y="24" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="48" y="24" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="72" y="24" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="96" y="24" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="120" y="24" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="144" y="24" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="168" y="24" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="192" y="24" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="216" y="24" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="0" y="48" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="24" y="48" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="48" y="48" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="72" y="48" width="18" height="18" rx="3" fill="#3ef0c0"/>
-              <rect x="96" y="48" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="120" y="48" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="144" y="48" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="168" y="48" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="192" y="48" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="216" y="48" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="0" y="72" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="24" y="72" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="48" y="72" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="72" y="72" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="96" y="72" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="120" y="72" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="144" y="72" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="168" y="72" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="192" y="72" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="216" y="72" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="0" y="96" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="24" y="96" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="48" y="96" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="72" y="96" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="96" y="96" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="120" y="96" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="144" y="96" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="168" y="96" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="192" y="96" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="216" y="96" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="0" y="120" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="24" y="120" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="48" y="120" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="72" y="120" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="96" y="120" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="120" y="120" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="144" y="120" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="168" y="120" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="192" y="120" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="216" y="120" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="0" y="144" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="24" y="144" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="48" y="144" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="72" y="144" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="96" y="144" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="120" y="144" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="144" y="144" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="168" y="144" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              <rect x="192" y="144" width="18" height="18" rx="3" fill="none" stroke="#a1a1a6" stroke-width="1.75"/>
-              </svg>
-              <p class="legend"><span class="sw sw-refused"></span><b>24</b> refused &nbsp;&nbsp; <span class="sw sw-rest"></span><b>45</b> not refused</p>
+<svg class="waffle" viewBox="0 0 234 162" role="group" aria-label="Result mix for 83 sites: 24 refused, 45 not refused. Hover, focus or tap a group for its count.">
+<g class="seg seg-refused" tabindex="0" role="img" aria-label="24 refused, 29% of 83" aria-describedby="tip-seg-refused" data-tip="tip-seg-refused">
+<rect class="c" style="--i:0" x="0" y="0" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:1" x="24" y="0" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:2" x="48" y="0" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:3" x="72" y="0" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:4" x="96" y="0" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:5" x="120" y="0" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:6" x="144" y="0" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:7" x="168" y="0" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:8" x="192" y="0" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:9" x="216" y="0" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:10" x="0" y="24" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:11" x="24" y="24" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:12" x="48" y="24" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:13" x="72" y="24" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:14" x="96" y="24" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:15" x="120" y="24" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:16" x="144" y="24" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:17" x="168" y="24" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:18" x="192" y="24" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:19" x="216" y="24" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:20" x="0" y="48" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:21" x="24" y="48" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:22" x="48" y="48" width="18" height="18" rx="3" fill="#f5f5f7"/>
+<rect class="c" style="--i:23" x="72" y="48" width="18" height="18" rx="3" fill="#f5f5f7"/>
+</g>
+<g class="seg seg-rest" tabindex="0" role="img" aria-label="45 not refused, 54% of 83" aria-describedby="tip-seg-rest" data-tip="tip-seg-rest">
+<rect class="c" style="--i:24" x="96" y="48" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:25" x="120" y="48" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:26" x="144" y="48" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:27" x="168" y="48" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:28" x="192" y="48" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:29" x="216" y="48" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:30" x="0" y="72" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:31" x="24" y="72" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:32" x="48" y="72" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:33" x="72" y="72" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:34" x="96" y="72" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:35" x="120" y="72" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:36" x="144" y="72" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:37" x="168" y="72" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:38" x="192" y="72" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:39" x="216" y="72" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:40" x="0" y="96" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:41" x="24" y="96" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:42" x="48" y="96" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:43" x="72" y="96" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:44" x="96" y="96" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:45" x="120" y="96" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:46" x="144" y="96" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:47" x="168" y="96" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:48" x="192" y="96" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:49" x="216" y="96" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:50" x="0" y="120" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:51" x="24" y="120" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:52" x="48" y="120" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:53" x="72" y="120" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:54" x="96" y="120" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:55" x="120" y="120" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:56" x="144" y="120" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:57" x="168" y="120" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:58" x="192" y="120" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:59" x="216" y="120" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:60" x="0" y="144" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:61" x="24" y="144" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:62" x="48" y="144" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:63" x="72" y="144" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:64" x="96" y="144" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:65" x="120" y="144" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:66" x="144" y="144" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:67" x="168" y="144" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+<rect class="c" style="--i:68" x="192" y="144" width="18" height="18" rx="3" fill="#141416" stroke="#a1a1a6" stroke-width="1.75"/>
+</g>
+</svg>
+              <p class="legend"><span class="sw sw-refused"></span><b>24</b> <button type="button" class="term" data-tip="tip-refused" aria-describedby="tip-refused">refused</button> &nbsp;&nbsp; <span class="sw sw-rest"></span><b>45</b> not refused</p>
             </div>
             <div>
-              <svg class="waffle waffle-err" viewBox="0 0 162 42" role="img" aria-label="14 errors, shown separately as amber hatched squares. They count in the 83, not in the 24.">
-              <rect x="0" y="0" width="18" height="18" rx="3" fill="none" stroke="#ffc857" stroke-width="1.75"/>
-              <path d="M3 15 L15 3" stroke="#ffc857" stroke-width="1.4"/>
-              <rect x="24" y="0" width="18" height="18" rx="3" fill="none" stroke="#ffc857" stroke-width="1.75"/>
-              <path d="M27 15 L39 3" stroke="#ffc857" stroke-width="1.4"/>
-              <rect x="48" y="0" width="18" height="18" rx="3" fill="none" stroke="#ffc857" stroke-width="1.75"/>
-              <path d="M51 15 L63 3" stroke="#ffc857" stroke-width="1.4"/>
-              <rect x="72" y="0" width="18" height="18" rx="3" fill="none" stroke="#ffc857" stroke-width="1.75"/>
-              <path d="M75 15 L87 3" stroke="#ffc857" stroke-width="1.4"/>
-              <rect x="96" y="0" width="18" height="18" rx="3" fill="none" stroke="#ffc857" stroke-width="1.75"/>
-              <path d="M99 15 L111 3" stroke="#ffc857" stroke-width="1.4"/>
-              <rect x="120" y="0" width="18" height="18" rx="3" fill="none" stroke="#ffc857" stroke-width="1.75"/>
-              <path d="M123 15 L135 3" stroke="#ffc857" stroke-width="1.4"/>
-              <rect x="144" y="0" width="18" height="18" rx="3" fill="none" stroke="#ffc857" stroke-width="1.75"/>
-              <path d="M147 15 L159 3" stroke="#ffc857" stroke-width="1.4"/>
-              <rect x="0" y="24" width="18" height="18" rx="3" fill="none" stroke="#ffc857" stroke-width="1.75"/>
-              <path d="M3 39 L15 27" stroke="#ffc857" stroke-width="1.4"/>
-              <rect x="24" y="24" width="18" height="18" rx="3" fill="none" stroke="#ffc857" stroke-width="1.75"/>
-              <path d="M27 39 L39 27" stroke="#ffc857" stroke-width="1.4"/>
-              <rect x="48" y="24" width="18" height="18" rx="3" fill="none" stroke="#ffc857" stroke-width="1.75"/>
-              <path d="M51 39 L63 27" stroke="#ffc857" stroke-width="1.4"/>
-              <rect x="72" y="24" width="18" height="18" rx="3" fill="none" stroke="#ffc857" stroke-width="1.75"/>
-              <path d="M75 39 L87 27" stroke="#ffc857" stroke-width="1.4"/>
-              <rect x="96" y="24" width="18" height="18" rx="3" fill="none" stroke="#ffc857" stroke-width="1.75"/>
-              <path d="M99 39 L111 27" stroke="#ffc857" stroke-width="1.4"/>
-              <rect x="120" y="24" width="18" height="18" rx="3" fill="none" stroke="#ffc857" stroke-width="1.75"/>
-              <path d="M123 39 L135 27" stroke="#ffc857" stroke-width="1.4"/>
-              <rect x="144" y="24" width="18" height="18" rx="3" fill="none" stroke="#ffc857" stroke-width="1.75"/>
-              <path d="M147 39 L159 27" stroke="#ffc857" stroke-width="1.4"/>
-              </svg>
-              <p class="legend"><span class="sw sw-err"></span><b>14</b> errors, shown separately</p>
-              <p class="note">Timeouts and network errors. Counted in the 83, not as refusals.</p>
+<svg class="waffle waffle-err" viewBox="0 0 162 42" role="group" aria-label="14 errors, shown separately. Hover, focus or tap for details.">
+<g class="seg seg-err" tabindex="0" role="img" aria-label="14 errors, 17% of 83. Counted in the 83, not as refusals." aria-describedby="tip-seg-err" data-tip="tip-seg-err">
+<g class="c" style="--i:69"><rect x="0" y="0" width="18" height="18" rx="3" fill="#141416" stroke="#ffc857" stroke-width="1.75"/><path d="M3 15 L15 3" stroke="#ffc857" stroke-width="1.4"/></g>
+<g class="c" style="--i:70"><rect x="24" y="0" width="18" height="18" rx="3" fill="#141416" stroke="#ffc857" stroke-width="1.75"/><path d="M27 15 L39 3" stroke="#ffc857" stroke-width="1.4"/></g>
+<g class="c" style="--i:71"><rect x="48" y="0" width="18" height="18" rx="3" fill="#141416" stroke="#ffc857" stroke-width="1.75"/><path d="M51 15 L63 3" stroke="#ffc857" stroke-width="1.4"/></g>
+<g class="c" style="--i:72"><rect x="72" y="0" width="18" height="18" rx="3" fill="#141416" stroke="#ffc857" stroke-width="1.75"/><path d="M75 15 L87 3" stroke="#ffc857" stroke-width="1.4"/></g>
+<g class="c" style="--i:73"><rect x="96" y="0" width="18" height="18" rx="3" fill="#141416" stroke="#ffc857" stroke-width="1.75"/><path d="M99 15 L111 3" stroke="#ffc857" stroke-width="1.4"/></g>
+<g class="c" style="--i:74"><rect x="120" y="0" width="18" height="18" rx="3" fill="#141416" stroke="#ffc857" stroke-width="1.75"/><path d="M123 15 L135 3" stroke="#ffc857" stroke-width="1.4"/></g>
+<g class="c" style="--i:75"><rect x="144" y="0" width="18" height="18" rx="3" fill="#141416" stroke="#ffc857" stroke-width="1.75"/><path d="M147 15 L159 3" stroke="#ffc857" stroke-width="1.4"/></g>
+<g class="c" style="--i:76"><rect x="0" y="24" width="18" height="18" rx="3" fill="#141416" stroke="#ffc857" stroke-width="1.75"/><path d="M3 39 L15 27" stroke="#ffc857" stroke-width="1.4"/></g>
+<g class="c" style="--i:77"><rect x="24" y="24" width="18" height="18" rx="3" fill="#141416" stroke="#ffc857" stroke-width="1.75"/><path d="M27 39 L39 27" stroke="#ffc857" stroke-width="1.4"/></g>
+<g class="c" style="--i:78"><rect x="48" y="24" width="18" height="18" rx="3" fill="#141416" stroke="#ffc857" stroke-width="1.75"/><path d="M51 39 L63 27" stroke="#ffc857" stroke-width="1.4"/></g>
+<g class="c" style="--i:79"><rect x="72" y="24" width="18" height="18" rx="3" fill="#141416" stroke="#ffc857" stroke-width="1.75"/><path d="M75 39 L87 27" stroke="#ffc857" stroke-width="1.4"/></g>
+<g class="c" style="--i:80"><rect x="96" y="24" width="18" height="18" rx="3" fill="#141416" stroke="#ffc857" stroke-width="1.75"/><path d="M99 39 L111 27" stroke="#ffc857" stroke-width="1.4"/></g>
+<g class="c" style="--i:81"><rect x="120" y="24" width="18" height="18" rx="3" fill="#141416" stroke="#ffc857" stroke-width="1.75"/><path d="M123 39 L135 27" stroke="#ffc857" stroke-width="1.4"/></g>
+<g class="c" style="--i:82"><rect x="144" y="24" width="18" height="18" rx="3" fill="#141416" stroke="#ffc857" stroke-width="1.75"/><path d="M147 39 L159 27" stroke="#ffc857" stroke-width="1.4"/></g>
+</g></svg>
+              <p class="legend"><span class="sw sw-err"></span><b>14</b> errors, shown separately <button type="button" class="info" data-tip="tip-errors" aria-describedby="tip-errors" aria-label="What counts as an error"><span class="info-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.25" fill="currentColor"/></svg></span></button></p>
             </div>
           </div>
-          <p class="clarify">24 of 83 refused (29%). Of the 69 that responded, 24 refused (35%).</p>
+          <p class="clarify">24 of 83 refused (29%). The 14 errors stay in the 83 and are not counted as refusals.</p>
           <p class="src">Source: <a href="https://nrf.com/research-insights/top-retailers/top-100-retailers/top-100-retailers-2026-list" rel="noopener">NRF Top 100 Retailers 2026</a> · logged-out public pages · n=83 · Nov 23, 2026</p>
           <details class="disc">
-            <summary>Data table for this chart</summary>
+            <summary>Data table</summary>
             <div class="table-wrap">
               <table class="data">
                 <caption class="sr">Result mix, 83 sites, Nov 23, 2026</caption>
@@ -455,32 +464,37 @@
               </table>
             </div>
           </details>
-          <h3 class="sr">What this means for retailers</h3>
-          <ol class="actions" aria-label="What this means for retailers">
-            <li>Publish a robots.txt that names the AI-agent groups you care about: training, search, and shopping/user.</li>
-            <li>State an allow or disallow for each group, so the policy is visible without guessing.</li>
-            <li>Recheck the public file. The next Index snapshot is Dec 2, 2026.</li>
-          </ol>
         </article>
+      </section>
+
+      <section class="section" id="actions" aria-labelledby="actions-title">
+        <h2 class="sec-title" id="actions-title">What retailers can do</h2>
+        <ol class="strip">
+          <li class="step"><span class="step-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 3h11l6 6v20H8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19 3v6h6M12 15h9M12 20h9M12 25h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="step-body"><span class="step-n">1</span><span class="step-t">Name the AI agents</span></span><button type="button" class="info" data-tip="tip-step1" aria-describedby="tip-step1" aria-label="More on step 1: name the AI agents"><span class="info-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.25" fill="currentColor"/></svg></span></button></li>
+          <li class="step"><span class="step-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="26" height="14" rx="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="21" cy="16" r="4" fill="currentColor"/></svg></span><span class="step-body"><span class="step-n">2</span><span class="step-t">Allow or disallow each</span></span><button type="button" class="info" data-tip="tip-step2" aria-describedby="tip-step2" aria-label="More on step 2: allow or disallow each group"><span class="info-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.25" fill="currentColor"/></svg></span></button></li>
+          <li class="step"><span class="step-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 15a10 10 0 0 0-18-5M6 17a10 10 0 0 0 18 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 4v6h6M24 28v-6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="step-body"><span class="step-n">3</span><span class="step-t">Recheck the file</span></span><button type="button" class="info" data-tip="tip-step3" aria-describedby="tip-step3" aria-label="More on step 3: recheck the file"><span class="info-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.25" fill="currentColor"/></svg></span></button></li>
+        </ol>
       </section>
 
       <section class="section" id="check" aria-labelledby="check-title">
         <h2 class="check-head" id="check-title">How does your site fare?</h2>
-        <p class="check-sub">This check fetches only your robots.txt. It uses no model and does not store or publish the domain or the result.</p>
-        <form class="form" id="check-form" action="/api/check" method="post">
+        <p class="check-sub">The checker fetches the site’s public robots.txt and does not store or publish the domain or the result. It uses no model.</p>
+        <form class="form" id="check-form" novalidate>
           <div class="field">
-            <label for="domain">Retailer domain (for example, example.com)</label>
-            <input id="domain" name="domain" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="example.com" maxlength="253" required>
+            <label for="domain">Retailer domain</label>
+            <input id="domain" name="domain" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="example.com" maxlength="253" aria-describedby="check-live">
           </div>
           <button type="submit" id="check-btn">Check</button>
         </form>
-        <p class="live" id="check-live" aria-live="polite"></p>
+        <p class="live" id="check-live" aria-live="polite" data-state="empty">Type a domain like example.com and press Enter. A full web address works too.</p>
+        <noscript><p class="live">The live check needs JavaScript. Use the manual self-check below.</p></noscript>
         <p class="fix-fallback">Prefer to paste a file? Use the <a href="test.html">manual self-check</a>. It never leaves your browser.</p>
 
-        <article class="card result" id="result" hidden aria-labelledby="result-label">
+        <article class="card result" id="result" hidden aria-labelledby="result-label" tabindex="-1">
           <div class="example-label" id="result-label">Result</div>
           <p class="domain" id="result-domain"></p>
           <p class="overall" id="result-overall"></p>
+          <p class="verdict-note" id="result-note"></p>
           <dl class="groups" id="result-groups"></dl>
           <p class="set" id="result-set" hidden>You’re set. Your robots.txt names each AI-agent group with a clear policy.</p>
           <details class="disc" id="result-fix" hidden>
@@ -488,9 +502,10 @@
             <ol>
               <li>Publish a robots.txt that names each AI-agent group: training, search, and shopping/user.</li>
               <li>State an allow or disallow for each group, so the policy is visible without guessing.</li>
-              <li>Recheck the public file. This check never stores or publishes a result.</li>
+              <li>Recheck the public file. The next Index snapshot is in December 2026.</li>
             </ol>
           </details>
+          <button type="button" class="again" id="check-again">Check another</button>
         </article>
 
         <details class="disc" id="example-wrap">
@@ -504,14 +519,6 @@
               <div class="group"><dt><svg class="st-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1a9 9 0 0 1 0 18Z" fill="#ffc857"/><circle cx="10" cy="10" r="9" fill="none" stroke="#ffc857" stroke-width="2"/></svg> Search</dt><dd>Partial</dd><dd class="detail">1 of 3 search agents are named.</dd></div>
               <div class="group"><dt><svg class="st-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#3ef0c0"/><path d="M6 10.5 8.8 13.2 14.2 7.2" fill="none" stroke="#08080a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Shopping / user</dt><dd>Pass</dd><dd class="detail">All 3 shopping/user agents are named and allowed to reach /.</dd></div>
             </dl>
-            <details class="disc" open>
-              <summary>How to fix</summary>
-              <ol>
-                <li>Publish a robots.txt that names each AI-agent group: training, search, and shopping/user.</li>
-                <li>State an allow or disallow for each group, so the policy is visible without guessing.</li>
-                <li>Recheck the public file. This check never stores or publishes a result.</li>
-              </ol>
-            </details>
             <p class="src">Made-up example. Not a live check and not a site in the Index.</p>
           </article>
         </details>
@@ -520,7 +527,7 @@
       <section class="section" id="method" aria-labelledby="method-title">
         <h2 class="sec-title" id="method-title">Method</h2>
         <div class="prose">
-          <p>Sites are the <a href="https://nrf.com/research-insights/top-retailers/top-100-retailers/top-100-retailers-2026-list" rel="noopener">NRF Top 100 Retailers 2026</a> (ranked by US retail sales), grouped by primary category; niches under 10 merged; one company excluded. A logged-out check of public policy files (robots.txt, llms.txt, /.well-known) and the homepage response, aggregated by category. n=83, 5 dates, Oct 31 to Nov 23, 2026. Headline figures are the Nov 23, 2026 snapshot. Dated observations, not statements of intent.</p>
+          <p>Sites are the <a href="https://nrf.com/research-insights/top-retailers/top-100-retailers/top-100-retailers-2026-list" rel="noopener">NRF Top 100 Retailers 2026</a> (ranked by US retail sales), grouped by primary category; categories with fewer than 10 retailers merged; one company excluded. A logged-out check of public policy files (robots.txt, llms.txt, /.well-known) and the homepage response, aggregated by category. n=83, 5 dates, Oct 31 to Nov 23, 2026. Headline figures are the Nov 23, 2026 snapshot. Dated observations, not statements of intent.</p>
           <details class="disc">
             <summary>Limits and definitions</summary>
             <ul>
@@ -602,8 +609,20 @@
   </main>
   <footer>
     <p>Agent Access Index. Independent, non-commercial research. Not legal advice.</p>
-    <p>Numbers from the published Nov 23, 2026 snapshot. Next snapshot: Dec 2, 2026.</p>
+    <p>Numbers from the published Nov 23, 2026 snapshot. Next snapshot: December 2026.</p>
   </footer>
+
+  <div id="tips">
+    <div class="tip" role="tooltip" id="tip-refused">Refused: our labeled request got an HTTP 403 or 429 response, or a bot-challenge page. The cause is not established.</div>
+    <div class="tip" role="tooltip" id="tip-labeled">Labeled agent: a request that openly says it is an automated agent in its User-Agent, instead of posing as a browser.</div>
+    <div class="tip" role="tooltip" id="tip-errors">Errors are timeouts and network errors. They count in the 83 and are not counted as refusals.</div>
+    <div class="tip" role="tooltip" id="tip-seg-refused">24 refused · 29% of 83</div>
+    <div class="tip" role="tooltip" id="tip-seg-rest">45 not refused · 54% of 83. The checked files and homepage loaded normally.</div>
+    <div class="tip" role="tooltip" id="tip-seg-err">14 errors · 17% of 83. Counted in the 83, not as refusals.</div>
+    <div class="tip" role="tooltip" id="tip-step1">Publish a robots.txt that names the AI-agent groups you care about: training, search, and shopping/user.</div>
+    <div class="tip" role="tooltip" id="tip-step2">State an allow or disallow for each group, so the policy is visible without guessing.</div>
+    <div class="tip" role="tooltip" id="tip-step3">Recheck the public file. The next Index snapshot is in December 2026.</div>
+  </div>
   <script src="site.js"></script>
 </body>
 </html>

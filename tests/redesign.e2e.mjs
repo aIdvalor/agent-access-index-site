@@ -32,7 +32,7 @@ try {
 
   ok(await page.locator("a.skip").count() === 1, "skip link");
   ok(await page.locator("header, main, footer, nav").count() >= 4, "landmarks");
-  ok((await page.locator(".pct-final").textContent()).trim() === "88", "88 stays in the DOM");
+  ok((await page.locator(".pct-final").textContent()).trim() === "88", "88 ships in the HTML");
   ok(/73 of 83/.test(await page.locator(".lede").textContent()), "denominator in hero");
   ok(/24 of 83/.test(await page.locator("#finding-title").textContent()), "finding denominator");
   const name = await page.getAttribute("#method-chip", "aria-label");
