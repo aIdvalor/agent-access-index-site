@@ -32,11 +32,11 @@ try {
 
   ok(await page.locator("a.skip").count() === 1, "skip link");
   ok(await page.locator("header, main, footer, nav").count() >= 4, "landmarks");
-  ok((await page.locator(".pct-final").textContent()).trim() === "88", "88 ships in the HTML");
-  ok(/73 of the 83 NRF Top 100 retailers we checked have no AI-agent rules in their robots\.txt/.test(await page.locator(".lede").textContent()), "denominator in hero");
-  ok(/24 of 83/.test(await page.locator("#finding-title").textContent()), "finding denominator");
+  ok((await page.locator(".pct-final").textContent()).trim() === "82", "82 ships in the HTML");
+  ok(/68 of the 83 NRF Top 100 retailers we checked have no AI-agent rules in their robots\.txt/.test(await page.locator(".lede").textContent()), "denominator in hero");
+  ok(/29 of 83/.test(await page.locator("#finding-title").textContent()), "finding denominator");
   const chipText = (await page.locator("#method-chip").textContent()).replace(/\s+/g, " ").trim();
-  ok(chipText.replace(/\s*·\s*/g, " · ") === "Nov 23, 2026 snapshot · 83 retailers · How we measured", "chip label: " + chipText);
+  ok(chipText.replace(/\s*·\s*/g, " · ") === "Dec 6, 2026 snapshot · 83 retailers · How we measured", "chip label: " + chipText);
   ok((await page.getAttribute("#method-chip", "aria-controls")) === "method-panel", "chip aria-controls");
   ok(!/well-known|llms|n=|UCP/i.test(await page.locator(".hero").textContent()), "no jargon in hero");
   ok((await page.locator("#main .scroll-cue svg").evaluate(e => getComputedStyle(e).animationIterationCount)) !== "infinite", "chevron stops");
@@ -48,7 +48,7 @@ try {
   ok(!/dropping off the menu|storefront/.test(await page.locator("main").textContent()), "unsupported context claim gone");
   ok(/We don.t save or publish your domain or result\. Our hosting provider may keep standard request logs\./.test(await page.locator(".check-sub").textContent()), "privacy line");
   ok(!/Brand names identify/.test(await page.locator("main").textContent()), "brand line removed");
-  ok(!/\b(82%|68 of 83|34%|28 of 83)\b/.test(await page.content()), "no held Nov 30 figures");
+  ok(!/\b(34%|28 of 83|Nov 30)\b/.test(await page.content()), "no held Nov 30 figures");
 
   await page.click("#method-chip");
   ok((await page.getAttribute("#method-chip", "aria-expanded")) === "true", "method expands");

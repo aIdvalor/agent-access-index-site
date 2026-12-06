@@ -39,10 +39,10 @@ try {
   });
   await page.goto(url, { waitUntil: "networkidle" });
 
-  ok((await page.locator(".pct").innerText()).replace(/\s/g, "") === "88%", "hero ships 88% in HTML");
+  ok((await page.locator(".pct").innerText()).replace(/\s/g, "") === "82%", "hero ships 82% in HTML");
   const html = await (await page.request.get(url)).text();
-  ok(!/Dec 2|35%.*69|niches under/.test(html.replace(/refusal rate moved from 35% to 29%/, "")), "no stale copy");
-  ok(/December 2026/.test(html), "December 2026 present");
+  ok(!/Dec 2|niches under|Next snapshot: December 2026|73 of the 83/.test(html), "no stale copy");
+  ok(/Dec 6, 2026/.test(html), "Dec 6, 2026 present");
 
   // hero CTA focuses input
   await page.click("#hero-cta");
@@ -109,7 +109,7 @@ try {
     return [a, b];
   });
   ok(Math.abs(sizes[0] - sizes[1]) < 0.5, "error squares match main squares: " + sizes);
-  ok(await page.locator(".waffle:not(.waffle-err) rect").count() === 69 && await page.locator(".waffle-err rect").count() === 14, "24+45+14 squares");
+  ok(await page.locator(".waffle:not(.waffle-err) rect").count() === 77 && await page.locator(".waffle-err rect").count() === 6, "29+48+6 squares");
 
   // mobile layout
   for (const w of [360, 375]) {

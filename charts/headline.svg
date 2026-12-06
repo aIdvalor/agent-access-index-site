@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" id="headline" width="1600" height="370" viewBox="0 0 1600 370" role="img" aria-labelledby="headline-title headline-desc">
-<title id="headline-title">88% of NRF Top 100 retailers published no AI-agent rules</title>
-<desc id="headline-desc">73 of 83 sites in the NRF Top 100 Retailers 2026 (88%) had no published AI-agent rules as of Nov 23, 2026. 10 of 83 had some published rule (6 named agents allowed, 2 disallow training crawlers only, 2 disallow agents or *). Source: Agent Access Index · NRF Top 100 Retailers 2026 · n=83 · as of Nov 23, 2026. Logged-out public pages only. Category aggregates; no site names.</desc>
+<title id="headline-title">82% of NRF Top 100 retailers published no AI-agent rules</title>
+<desc id="headline-desc">68 of 83 sites in the NRF Top 100 Retailers 2026 (82%) had no published AI-agent rules as of Dec 6, 2026. 15 of 83 had some published rule (9 named agents allowed, 4 disallow training crawlers only, 2 disallow agents or *). Source: Agent Access Index · NRF Top 100 Retailers 2026 · n=83 · as of Dec 6, 2026. Logged-out public pages only. Category aggregates; no site names.</desc>
 <defs>
   <pattern id="headline-hatch" patternUnits="userSpaceOnUse" width="6" height="6">
     <rect width="6" height="6" fill="#ececec"/>
@@ -9,16 +9,16 @@
   </pattern>
 </defs>
 <rect width="1600" height="370" fill="#ffffff"/>
-<text x="48" y="88" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="40" font-weight="700" fill="#111111"><tspan fill="#4338ca">88%</tspan><tspan> of NRF Top 100 retailers published no AI-agent rules</tspan></text>
-<text x="48" y="124" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="400" fill="#595959" text-anchor="start"><tspan x="48" y="124">73 of 83 sites in the NRF Top 100 Retailers 2026. As of Nov 23, 2026.</tspan></text>
+<text x="48" y="88" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="40" font-weight="700" fill="#111111"><tspan fill="#4338ca">82%</tspan><tspan> of NRF Top 100 retailers published no AI-agent rules</tspan></text>
+<text x="48" y="124" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="400" fill="#595959" text-anchor="start"><tspan x="48" y="124">68 of 83 sites in the NRF Top 100 Retailers 2026. As of Dec 6, 2026.</tspan></text>
 <text x="48" y="160" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600" fill="#595959" text-anchor="start"><tspan x="48" y="160">PUBLISHED AI-AGENT RULES</tspan></text>
 <rect x="48" y="176" width="1504" height="36" fill="#f4f4f5"/>
-<rect x="48.00" y="176" width="1322.80" height="36" fill="#4338ca"/>
-<rect x="1370.80" y="176" width="181.20" height="36" fill="#4b4b4b"/>
+<rect x="48.00" y="176" width="1232.19" height="36" fill="#4338ca"/>
+<rect x="1280.19" y="176" width="271.81" height="36" fill="#4b4b4b"/>
 <rect x="48" y="176" width="1504" height="36" fill="none" stroke="#e5e5e5" stroke-width="1"/>
-<text x="48" y="236" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="600" fill="#4338ca" text-anchor="start"><tspan x="48" y="236">73  no published rules</tspan></text>
-<text x="1552.0" y="236" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="600" fill="#595959" text-anchor="end"><tspan x="1552.0" y="236">10  some published rule</tspan></text>
-<text x="48" y="264" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="400" fill="#595959" text-anchor="start"><tspan x="48" y="264">Of the 10 with a published rule: 6 named agents allowed · 2 disallow training crawlers only · 2 disallow agents (or *)</tspan></text>
-<text x="48" y="304" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="400" fill="#595959" text-anchor="start"><tspan x="48" y="304">Source: Agent Access Index · NRF Top 100 Retailers 2026 · n=83 · as of Nov 23, 2026. Logged-out public pages only. Category</tspan></text>
+<text x="48" y="236" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="600" fill="#4338ca" text-anchor="start"><tspan x="48" y="236">68  no published rules</tspan></text>
+<text x="1552.0" y="236" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="600" fill="#595959" text-anchor="end"><tspan x="1552.0" y="236">15  some published rule</tspan></text>
+<text x="48" y="264" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="400" fill="#595959" text-anchor="start"><tspan x="48" y="264">Of the 15 with a published rule: 9 named agents allowed · 4 disallow training crawlers only · 2 disallow agents (or *)</tspan></text>
+<text x="48" y="304" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="400" fill="#595959" text-anchor="start"><tspan x="48" y="304">Source: Agent Access Index · NRF Top 100 Retailers 2026 · n=83 · as of Dec 6, 2026. Logged-out public pages only. Category</tspan></text>
 <text x="48" y="322" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="400" fill="#595959" text-anchor="start"><tspan x="48" y="322">aggregates; no site names.</tspan></text>
 </svg>
