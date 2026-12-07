@@ -1,7 +1,7 @@
 {
   "title": "82% of NRF Top 100 retailers published no AI-agent rules",
-  "alt": "68 of 83 sites in the NRF Top 100 Retailers 2026 (82%) had no published AI-agent rules as of Dec 6, 2026. 15 of 83 had some published rule (9 named agents allowed, 4 disallow training crawlers only, 2 disallow agents or *). Source: Agent Access Index \u00b7 NRF Top 100 Retailers 2026 \u00b7 n=83 \u00b7 as of Dec 6, 2026. Logged-out public pages only. Category aggregates; no site names.",
-  "source": "Source: Agent Access Index \u00b7 NRF Top 100 Retailers 2026 \u00b7 n=83 \u00b7 as of Dec 6, 2026. Logged-out public pages only. Category aggregates; no site names.",
+  "alt": "68 of 83 sites in the NRF Top 100 Retailers 2026 (82%) had no published AI-agent rules as of Dec 7, 2026. 15 of 83 had some published rule (9 named agents allowed, 4 disallow training crawlers only, 2 disallow agents or *). Source: Agent Access Index \u00b7 NRF Top 100 Retailers 2026 \u00b7 n=83 \u00b7 as of Dec 7, 2026. Logged-out public pages only. Category aggregates; no site names.",
+  "source": "Source: Agent Access Index \u00b7 NRF Top 100 Retailers 2026 \u00b7 n=83 \u00b7 as of Dec 7, 2026. Logged-out public pages only. Category aggregates; no site names.",
   "wide": {
     "width": 1600,
     "height": 370
@@ -17,15 +17,15 @@
     "named_allowed": 9,
     "disallow_training_only": 4,
     "disallow_agents": 2,
-    "refused": 29,
+    "refused": 28,
     "errors": 6,
-    "not_refused": 48,
+    "not_refused": 49,
     "no_rules_pct": 82,
-    "refused_pct": 35,
+    "refused_pct": 34,
     "frame": "NRF Top 100 Retailers 2026",
-    "span": "Oct 31 to Dec 6, 2026",
-    "n_dates": 6
+    "span": "Oct 31 to Dec 7, 2026",
+    "n_dates": 7
   },
-  "run_date": "2026-12-06",
+  "run_date": "2026-12-07",
   "data_file": "data.js"
 }
