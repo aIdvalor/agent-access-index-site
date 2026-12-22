@@ -34,9 +34,9 @@ try {
   ok(await page.locator("header, main, footer, nav").count() >= 4, "landmarks");
   ok((await page.locator(".pct-final").textContent()).trim() === "82", "82 ships in the HTML");
   ok(/68 of the 83 NRF Top 100 retailers we checked publish no AI-agent rules in robots\.txt/.test(await page.locator(".lede").textContent()), "denominator in hero");
-  ok(/28 of 83/.test(await page.locator("#finding-title").textContent()), "finding denominator");
+  ok(/31 of 83/.test(await page.locator("#finding-title").textContent()), "finding denominator");
   const chipText = (await page.locator("#method-chip").textContent()).replace(/\s+/g, " ").trim();
-  ok(chipText.replace(/\s*·\s*/g, " · ") === "Dec 7, 2026 snapshot · 83 retailers · How we measured", "chip label: " + chipText);
+  ok(chipText.replace(/\s*·\s*/g, " · ") === "Dec 21, 2026 snapshot · 83 retailers · How we measured", "chip label: " + chipText);
   ok((await page.getAttribute("#method-chip", "aria-controls")) === "method-panel", "chip aria-controls");
   ok(!/well-known|llms|n=|UCP/i.test(await page.locator(".hero").textContent()), "no jargon in hero");
   ok((await page.locator("#main .scroll-cue svg").evaluate(e => getComputedStyle(e).animationIterationCount)) !== "infinite", "chevron stops");
