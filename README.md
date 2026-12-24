@@ -6,6 +6,10 @@
 
 **What this is & why it's exciting:** AI commerce is the next real distribution shift in retail, and right now most major brands are flying blind at their own front door. **Agent Access Index** gives executives, investors, and builders an honest scorecard of how big retail actually treats AI visitors—and lets any store check what its own front door says in seconds.
 
+![Replay of one recorded shopping question on the dashboard's Agent Shelf: the answer fills in, and each cited link appears by site type only (review site, brand's own site, store). Product and brand names are replaced with descriptions. A recording; the page calls no model.](assets/try-index-shelf.gif)
+
+**[Watch the replay on the dashboard](https://aidvalor.github.io/agent-access-index-site/)**
+
 A category-level index of how retail and commerce sites treat AI agents. Logged-out weekly check of public policy files. Latest snapshot, Dec 21, 2026: n=83 sites from the NRF Top 100 Retailers 2026 (also checked on 7 earlier dates, Oct 31 to Dec 7, 2026).
 
 **Finding (as of Dec 21, 2026):** 82% of NRF Top 100 retailers (68 of 83) published no AI-agent rules in robots.txt. 37% refused a labeled agent (31 of 83). The 6 timeouts and network errors are included in the 83 and excluded from the 31: they are not refusals. 46 of 83 were not refused. Refused means HTTP 403 or 429, or a bot-challenge page; cause not established. The same 83 sites were also checked on 7 earlier dates (Oct 31 to Dec 7, 2026); latest vs Dec 7, 2026: no-rules 82% → 82%, refusal 34% → 37%.
@@ -20,6 +24,6 @@ Dashboard: https://aidvalor.github.io/agent-access-index-site/
 
 Full site-level report: [request access](https://docs.google.com/forms/d/e/1FAIpQLScYukIjtdoUHKAbPR_PF6Rcn-_-QXFUb2s7fFT-fSTxp5CREQ/viewform?usp=header)
 
-Related: [DNR Agent](https://github.com/aIdvalor/dnr-agent) — governed “delivered but not received” resolution agent (synthetic evals). Live demo: https://aidvalor.github.io/dnr-agent/demo/
+Related: [DNR Agent](https://github.com/aIdvalor/dnr-agent) — governed “delivered but not received” resolution agent (synthetic evals). Live demo: https://aidvalor.github.io/dnr-agent/
 
 Tests (local, no network): `cd tests && npm install && npm test` serves the site, drives every control, and fails on any non-local request or CSP violation.
